@@ -1,0 +1,9 @@
+# Beispiel-Konfiguration
+version: 2
+dienst:
+  name: "FederCode"
+  aktiv: true
+  ports: [8080, 8443]
+  liste:
+    - eins
+    - zwei   # Kommentar

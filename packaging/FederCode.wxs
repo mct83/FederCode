@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FederCode.wxs – MSI-Installationspaket mit Installations-Dialog
+  (WiX Toolset v5, Schema v4).
+
+  Voraussetzung: dist\FederCode-3.3.0.exe wurde mit build_exe.bat gebaut.
+  Einmalig vorher:  wix extension add -g WixToolset.UI.wixext/5.0.2
+  Bauen (im Ordner packaging\):
+      wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.3.0.msi
+  Oder einfach: build_msi.bat
+
+  Was das MSI macht:
+    * Installations-Dialog (WixUI_FeatureTree): Der waehlt im Dialog, ob
+      Desktop- und Startmenue-Verknuepfung angelegt werden sollen, und kann
+      den Installationsordner aendern ("Aendern"-Schaltflaeche).
+    * installiert FederCode.exe in den gewaehlten Ordner
+      (Standard: "C:\Program Files\FederCode\")
+    * erscheint unter "Apps & Features" (Deinstallieren dort, inkl. Symbol)
+    * eine neuere Version ersetzt die alte automatisch (MajorUpgrade)
+  Bei einer neuen Version NUR "Version" ändern (und den EXE-Namen unten).
+  Den UpgradeCode NIEMALS ändern – an ihm erkennt Windows "das ist FederCode".
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="FederCode"
+           Manufacturer="Sebastian Teschner"
+           Version="3.3.0"
+           UpgradeCode="13cd64ab-d163-4b2e-9e90-1d30c3fb9293"
+           Language="1031"
+           Scope="perMachine">
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Eine neuere Version von FederCode ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="FederCodeIcon.ico" SourceFile="..\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="FederCodeIcon.ico" />
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="FederCode">
+        <Component Id="FederCodeExe">
+          <File Id="FederCodeExeFile" Source="..\dist\FederCode-3.3.0.exe"
+                Name="FederCode.exe" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut">
+        <Shortcut Id="FederCodeStartMenu" Name="FederCode"
+                  Description="Text- und Code-Editor"
+                  Target="[INSTALLFOLDER]FederCode.exe"
+                  WorkingDirectory="INSTALLFOLDER" Icon="FederCodeIcon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\Sebastian Teschner\FederCode"
+                       Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut">
+        <Shortcut Id="FederCodeDesktop" Name="FederCode"
+                  Target="[INSTALLFOLDER]FederCode.exe"
+                  WorkingDirectory="INSTALLFOLDER" Icon="FederCodeIcon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\Sebastian Teschner\FederCode"
+                       Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <!-- Die drei Eintraege erscheinen im Dialog als anwaehlbare Punkte.
+         ConfigurableDirectory erlaubt das Aendern des Installationsordners. -->
+    <Feature Id="Main" Title="FederCode" Level="1"
+             ConfigurableDirectory="INSTALLFOLDER">
+      <ComponentRef Id="FederCodeExe" />
+    </Feature>
+    <Feature Id="StartMenuFeature" Title="Startmenü-Verknüpfung" Level="1">
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+    <Feature Id="DesktopFeature" Title="Desktop-Verknüpfung" Level="1">
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+  </Package>
+</Wix>

@@ -1,0 +1,5 @@
+Willkommen bei FederCode!
+Dies ist eine Beispiel-Datei zum Ausprobieren.
+
+Zweite Zeile mit Umlauten: ä ö ü ß Ä Ö Ü
+Dritte Zeile: 1, 2, 3, 4, 5

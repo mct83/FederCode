@@ -1,0 +1,5 @@
+2026-12-10 08:00:01 INFO  Dienst gestartet
+2026-12-10 08:00:05 DEBUG Verbindung zu 192.168.188.120:8765
+2026-12-10 08:01:12 WARN  Antwort langsam (2300 ms)
+2026-12-10 08:02:40 ERROR Verbindung abgebrochen: "timeout"
+2026-12-10 08:02:41 INFO  Neuer Versuch

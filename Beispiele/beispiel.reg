@@ -1,0 +1,7 @@
+Windows Registry Editor Version 5.00
+
+; Beispiel – nichts importieren, nur ansehen!
+[HKEY_CURRENT_USER\Software\FederCode\Beispiel]
+"Name"="FederCode"
+"Zahl"=dword:00000002
+@="Standardwert"

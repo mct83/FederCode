@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build & Packaging
+build/
+dist/
+*.exe
+*.msi
+*.dmg
+packaging/FederCode.icns
+packaging/FederCode.iconset/
+
+# Tests & Caches
+.pytest_cache/
+.ruff_cache/
+
+# Editor / OS / Backups
+.vscode/
+.DS_Store
+*.bak
+screenshots/
+.venv-mac/

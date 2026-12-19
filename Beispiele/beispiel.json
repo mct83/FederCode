@@ -1,0 +1,11 @@
+{
+  "projekt": "FederCode",
+  "version": "1.0.0",
+  "funktionen": {
+    "zeilenumbruch": true,
+    "zeilennummern": true,
+    "darkMode": true,
+    "suchenErsetzen": true
+  },
+  "formate": ["txt", "md", "json", "csv", "html", "xml", "js", "py"]
+}
