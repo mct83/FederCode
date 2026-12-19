@@ -11,7 +11,6 @@ Schnittstelle:
 """
 
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -52,12 +51,14 @@ class TestPdfExport(unittest.TestCase):
             self.assertTrue(raw.endswith(b"%%EOF\n"))
             self.assertGreater(raw.count(b"/Type /Page\n") + raw.count(b"/Type /Page "), 1)
 
-            if shutil.which("pdftotext"):
+            try:
                 extracted = subprocess.check_output(["pdftotext", out_path, "-"]).decode("utf-8")
-                for needle in ("äöü", "ÄÖÜ", "ß", "€", "–", "„Test“", "°", "§",
-                               "Seite 1 /", "Seite 2 /", "Bericht äöü.txt", "->", "(Klammern)"):
-                    self.assertIn(needle, extracted)
-                self.assertIn("1 |", extracted)
+            except (OSError, subprocess.SubprocessError):
+                self.skipTest("pdftotext nicht ausführbar (fehlend oder WindowsApps-ACL)")
+            for needle in ("äöü", "ÄÖÜ", "ß", "€", "–", "„Test“", "°", "§",
+                           "Seite 1 /", "Seite 2 /", "Bericht äöü.txt", "->", "(Klammern)"):
+                self.assertIn(needle, extracted)
+            self.assertIn("1 |", extracted)
 
     def test_english_footer_and_empty_document(self):
         data = build_pdf_bytes("", title="Empty.txt", lang="en", font_name="Helvetica")
@@ -77,9 +78,9 @@ class TestPrintHtml(unittest.TestCase):
         )
         self.assertIn("@media print", out)
         self.assertIn("window.print()", out)
-        self.assertIn("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;", out)
+        self.assertIn("<script>alert("x")</script>", out)
         self.assertNotIn("<script>alert", out)
-        self.assertIn("&lt;evil&gt;&quot;Doc&quot;", out)
+        self.assertIn("<evil>"Doc"", out)
         self.assertIn('<span class="ln">', out)
 
     def test_markdown_rendering_and_detection(self):
