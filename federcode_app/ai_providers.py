@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-ai_providers.py – Fertige, anpassbare KI-Provider-Profile & MCP-Snippet (3.0.0).
+ai_providers.py – Fertige, anpassbare KI-Provider-Profile & MCP-Snippet (3.5.0).
 
 Zweck:     Verwaltet unveränderliche Werkseinstellungen für Strata/LM Studio,
            Hermes Agent, Grok (xAI), OpenAI/ChatGPT, Claude (Anthropic),
@@ -8,7 +8,8 @@ Zweck:     Verwaltet unveränderliche Werkseinstellungen für Strata/LM Studio,
            anpassen und einzeln oder komplett zurücksetzen.
 Schnittstelle:
     PROVIDER_ORDER, PROVIDER_LABELS, PROTOCOL_ORDER, PROTOCOL_LABELS
-    DEFAULT_AI_PROVIDERS
+    DEFAULT_AI_PROVIDERS, DEFAULT_AI_SYSTEM_PROMPT, RESPONSE_LANGUAGE_INSTRUCTIONS
+    build_effective_system_prompt(base_prompt, response_language="de") -> str
     get_profile(settings, provider_id=None) -> dict
     update_profile(settings, provider_id, values) -> dict
     reset_profile(settings, provider_id) -> dict
@@ -47,10 +48,16 @@ PROVIDER_LABELS = {
     "custom": N_("Benutzerdefiniert"),
 }
 
-_DEFAULT_SYSTEM = (
-    "Du bist ein hilfreicher, präziser Schreib- und Code-Assistent im Editor FederCode. "
-    "Antworte klar und direkt ohne unnötige Floskeln."
+DEFAULT_AI_SYSTEM_PROMPT = (
+    "You are a helpful, precise writing and coding assistant integrated in the FederCode editor. "
+    "Respond clearly and directly without unnecessary filler."
 )
+_DEFAULT_SYSTEM = DEFAULT_AI_SYSTEM_PROMPT
+
+RESPONSE_LANGUAGE_INSTRUCTIONS = {
+    "de": "Always respond in German.",
+    "en": "Always respond in English.",
+}
 
 DEFAULT_AI_PROVIDERS = {
     "strata": {
@@ -149,15 +156,30 @@ def validate_ai_profiles(raw) -> dict:
     return cleaned
 
 
+def build_effective_system_prompt(base_prompt: str | None,
+                                  response_language: str = "de") -> str:
+    """Kombiniert englischen System-Prompt mit der gewählten KI-Antwortsprache (DE/EN)."""
+    base = (base_prompt or "").strip() or DEFAULT_AI_SYSTEM_PROMPT
+    lang = response_language if response_language in RESPONSE_LANGUAGE_INSTRUCTIONS else "de"
+    instr = RESPONSE_LANGUAGE_INSTRUCTIONS[lang]
+    if instr.lower() in base.lower():
+        return base
+    return f"{base} {instr}"
+
+
 def get_profile(settings: dict, provider_id: str | None = None) -> dict:
-    """Liefert das effektive Profil (Werkseinstellungen + Nutzer-Anpassungen)."""
+    """Liefert das effektive Profil (Werkseinstellungen + Nutzer-Anpassungen + Antwortsprache)."""
     pid = provider_id or settings.get("ai_active_provider", "strata")
     if pid not in DEFAULT_AI_PROVIDERS:
         pid = "strata"
     profiles = settings.get("ai_profiles")
     if isinstance(profiles, dict) and isinstance(profiles.get(pid), dict):
-        return clean_profile_patch(pid, profiles[pid])
-    return default_profile(pid)
+        prof = clean_profile_patch(pid, profiles[pid])
+    else:
+        prof = default_profile(pid)
+    lang = settings.get("ai_response_language", "de")
+    prof["response_language"] = lang if lang in RESPONSE_LANGUAGE_INSTRUCTIONS else "de"
+    return prof
 
 
 def update_profile(settings: dict, provider_id: str, values: dict) -> dict:

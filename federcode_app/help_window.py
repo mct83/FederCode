@@ -59,12 +59,17 @@ class InfoWindow(tk.Toplevel):
 
     def __init__(self, app, kind, title, sections):
         super().__init__(app.root)
+        self.withdraw()
         self.app, self.kind, self.sections = app, kind, sections
         self.matches, self.current = [], -1
         c = app.c
         self.title(title)
         self.resizable(True, True)
-        self.minsize(760, 520)
+        sw = max(640, int(self.winfo_screenwidth()))
+        sh = max(480, int(self.winfo_screenheight()))
+        w = min(1120, int(sw * 0.90))
+        h = min(820, int(sh * 0.90))
+        self.minsize(min(720, w), min(500, h))
         self.configure(bg=c["bg"])
         self._build(c)
         self._fill()
@@ -76,7 +81,7 @@ class InfoWindow(tk.Toplevel):
         self.bind("<F3>", lambda e: self.next_match())
         self.bind("<Shift-F3>", lambda e: self.next_match(True))
         self.listbox.selection_set(0)
-        style_toplevel(self, app=app, width=980, height=720, focus_widget=self.entry)
+        style_toplevel(self, app=app, width=w, height=h, focus_widget=self.entry)
 
     # ------------------------------------------------------------ Aufbau
     def _build(self, c):

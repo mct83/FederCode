@@ -283,7 +283,7 @@ class TestCrashGuard(GuiTestCase):
 class TestLogWithoutWindow(unittest.TestCase):
     def test_unwritable_location_does_not_raise(self):
         with tempfile.TemporaryDirectory() as tmp, \
-                mock.patch.dict(os.environ, {"APPDATA": os.path.join(tmp, "datei")}):
+                mock.patch.dict(os.environ, {"APPDATA": os.path.join(tmp, "datei"), "FEDERCODE_CONFIG_DIR": os.path.join(tmp, "datei")}):
             open(os.path.join(tmp, "datei"), "w").close()       # Ordnername ist eine Datei
             self.assertIsNone(crash_guard.write_crash_log(ValueError, ValueError("x"), None))
 

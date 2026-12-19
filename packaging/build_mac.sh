@@ -8,14 +8,14 @@
 #      ./packaging/build_mac.sh arm64           # nur Apple Silicon
 #  Voraussetzung: Python 3.10+ von python.org (bringt Tk 8.6 mit) –
 #  NICHT das Apple-Python /usr/bin/python3.
-#  Ergebnis: dist/FederCode.app und dist/FederCode-3.4.0.dmg
+#  Ergebnis: dist/FederCode.app und dist/FederCode-3.5.0.dmg
 #  Schöneres DMG (Fenster mit Pfeil): brew install create-dmg, dann
 #      DMG_PRETTY=1 ./packaging/build_mac.sh
 # ------------------------------------------------------------------
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="3.4.0"
+VERSION="3.5.0"
 ARCH="${1:-}"
 PY="${PYTHON:-python3}"
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-ai_client.py – Stdlib-only HTTP-Client für OpenAI-kompatible, Anthropic- & Gemini-APIs (3.4.0).
+ai_client.py – Stdlib-only HTTP-Client für OpenAI-kompatible, Anthropic- & Gemini-APIs (3.5.0).
 
 Zweck:     Sendet Einzel-Prompts und Multi-Turn-Chat-Verläufe an den gewählten KI-Provider
            ohne externe Pakete (nur urllib.request + json) und liefert saubere Fehlermeldungen.
@@ -21,6 +21,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from .ai_providers import build_effective_system_prompt
 from .i18n import tr
 
 
@@ -45,6 +46,9 @@ def build_chat_request(profile: dict, messages: list[dict],
         profile.get("system_prompt") if system_prompt is None else system_prompt
     )
     sys_prompt = (sys_prompt or "").strip()
+    resp_lang = profile.get("response_language")
+    if resp_lang in ("de", "en"):
+        sys_prompt = build_effective_system_prompt(sys_prompt, resp_lang)
 
     if not url or not url.startswith(("http://", "https://")):
         raise AIError(tr("Ungültige Endpunkt-URL: Bitte mit http:// oder https:// angeben."))
@@ -62,7 +66,7 @@ def build_chat_request(profile: dict, messages: list[dict],
     if not cleaned:
         raise AIError(tr("Keine Nachricht zum Senden vorhanden."))
 
-    headers = {"Content-Type": "application/json", "User-Agent": "FederCode/3.4.0"}
+    headers = {"Content-Type": "application/json", "User-Agent": "FederCode/3.5.0"}
 
     if protocol == "anthropic":
         headers["x-api-key"] = api_key
@@ -191,7 +195,7 @@ def run_ai_chat(profile: dict, messages: list[dict], system_prompt: str | None =
 def test_connection(profile: dict, opener=None) -> tuple[bool, str]:
     """Prüft das Profil mit einem kurzen Ping-Prompt; gibt (ok, Meldung) zurück."""
     try:
-        reply = run_ai_prompt(profile, "Antworte nur mit: OK", opener=opener)
+        reply = run_ai_prompt(profile, "Reply only with: OK", opener=opener)
         preview = reply.replace("\n", " ")[:60]
         return True, tr("Verbindung erfolgreich ({reply})", reply=preview)
     except AIError as err:

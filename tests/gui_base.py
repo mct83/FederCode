@@ -39,7 +39,7 @@ def big_html(lines=25_000):
 class GuiTestCase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.env = mock.patch.dict(os.environ, {"APPDATA": self.tmp.name})
+        self.env = mock.patch.dict(os.environ, {"APPDATA": self.tmp.name, "XDG_CONFIG_HOME": self.tmp.name, "FEDERCODE_CONFIG_DIR": self.tmp.name})
         self.env.start()
         from federcode_app.app import FederCodeApp
         self.root = tk.Tk()

@@ -199,8 +199,16 @@ def add_ai_settings_tab(app, nb, prefix: str, c: dict, lbl_kw: dict):
 
         threading.Thread(target=_worker, daemon=True).start()
 
+    from .settings_tab_v35 import add_v35_ai_controls
+    collect_v35 = add_v35_ai_controls(
+        app, tab, c, lbl_kw, 7, draft_profiles,
+        lambda: _save_fields_to_draft(current_pid[0]),
+        lambda: _load_draft_to_fields(current_pid[0]),
+        v_status,
+    )
+
     btn_row = tk.Frame(tab, bg=c["panel_bg"])
-    btn_row.grid(row=7, column=0, columnspan=2, sticky="ew", pady=(10, 4))
+    btn_row.grid(row=10, column=0, columnspan=2, sticky="ew", pady=(8, 4))
     for text, cmd in (
         (tr("Verbindung testen"), _test_conn),
         (tr("Profil zurücksetzen"), _reset_one),
@@ -212,16 +220,18 @@ def add_ai_settings_tab(app, nb, prefix: str, c: dict, lbl_kw: dict):
         b.pack(side="left", padx=(0, 6))
 
     tk.Label(tab, textvariable=v_status, bg=c["panel_bg"], fg=c["panel_fg"],
-             wraplength=500, justify="left").grid(row=8, column=0, columnspan=2, sticky="w", pady=(4, 0))
+             wraplength=540, justify="left").grid(row=11, column=0, columnspan=2, sticky="w", pady=(4, 0))
 
     tab.columnconfigure(1, weight=1)
     _load_draft_to_fields(current_pid[0])
 
     def collect():
         _save_fields_to_draft(current_pid[0])
-        return {
+        out = {
             "ai_active_provider": current_pid[0],
             "ai_profiles": copy.deepcopy(draft_profiles),
         }
+        out.update(collect_v35())
+        return out
 
     return collect

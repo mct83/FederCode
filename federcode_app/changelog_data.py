@@ -19,6 +19,34 @@ Neue Version: Eintrag GANZ OBEN einfügen (zusammen mit CHANGELOG.md).
 KIND_TITLES = {"neu": ("Neu", "New"), "fix": ("Behoben", "Fixed"), "chg": ("Geändert", "Changed")}
 
 ENTRIES = [
+    ("3.5.0", "20.12.2026", [
+        ("fix", "Einstellungsfenster öffnet garantiert mittig über dem Hauptfenster (versteckt vorgebaut, "
+                "relativ zum Elternfenster mit <Map>-Guard – nie mehr oben links).",
+         "Settings dialog now opens guaranteed centered over the main window (built hidden, centered "
+         "relative to parent with <Map> guard — never top-left)."),
+        ("chg", "Befehlspalette (Strg+K) deutlich größer (780×560, min. 640×420, vergrößerbar) und "
+                "Hilfe-Fenster (F1) größer (1120×820, max. 90 % Bildschirmgröße).",
+         "Command Palette (Ctrl+K) significantly larger (780×560, min 640×420, resizable) and "
+         "Help window (F1) larger (1120×820, capped at 90% screen size)."),
+        ("neu", "Persistente Konfigurationsdatei federcode_settings.json: neben der Standalone-EXE bzw. "
+                "im MSI-Installationsordner (mit Users-Schreibrechten & Erhalt bei Updates, AppData-Fallback) "
+                "sowie optionalem eigenem Speicherpfad unter Einstellungen → Allgemein.",
+         "Persistent federcode_settings.json: stored next to standalone EXE or inside MSI install folder "
+         "(with Users write permissions & preserved across updates, AppData fallback) plus optional "
+         "custom storage path under Settings → General."),
+        ("neu", "Windows-DPAPI-Verschlüsselung (crypt32.dll, dpapi:v1:…) für alle KI-API-Keys, "
+                "MCP-API-Key & Webhook-Tokens – kein Klartext-Key auf der Festplatte.",
+         "Windows DPAPI encryption (crypt32.dll, dpapi:v1:…) for all AI API keys, MCP API key & "
+         "webhook tokens — zero plaintext keys on disk."),
+        ("neu", "API-Schlüssel-Export/-Import (.fckeys) für PC-Umzug unter Einstellungen → KI & MCP "
+                "(PBKDF2-HMAC-SHA256 mit 200.000 Iterationen + Encrypt-then-MAC mit HMAC-SHA256).",
+         "Password-protected API key export/import (.fckeys) for PC migration under Settings → AI & MCP "
+         "(PBKDF2-HMAC-SHA256 with 200,000 iterations + Encrypt-then-MAC with HMAC-SHA256)."),
+        ("neu", "MCP- & KI-System-Prompt standardmäßig auf Englisch mit wählbarer KI-Antwortsprache "
+                "(Deutsch / Englisch, plus FEDERCODE_AI_LANG-Override).",
+         "English default MCP & AI system prompt with selectable AI response language "
+         "(German / English, plus FEDERCODE_AI_LANG override)."),
+    ]),
     ("3.4.0", "19.12.2026", [
         ("neu", "Interaktiver KI-Chat (Strg+Alt+C): Multi-Turn-Gesprächsverlauf, optionaler Editor-Kontext, "
                 "direkte Übernahme ins Hauptfenster (Gesamttext/Markierung ersetzen, am Cursor einfügen, "

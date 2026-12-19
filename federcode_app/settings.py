@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-settings.py – Einstellungen laden, speichern, exportieren, importieren und Verlauf.
+settings.py – Einstellungen laden, speichern, exportieren, importieren und Verlauf (3.5.0).
 
-Zweck:     Ohne GUI testbar. Speichert als JSON unter
-           %APPDATA%\\FederCode\\settings.json (Windows),
-           ~/Library/Application Support/FederCode/ (Mac) bzw. ~/.config/FederCode/ (Linux).
+Zweck:     Ohne GUI testbar. Speichert als JSON in federcode_settings.json (neben der EXE /
+           im Installationsordner, mit optionalem eigenem Speicherpfad und AppData-Fallback).
+           API-Schlüssel und Webhook-Tokens werden unter Windows per DPAPI verschlüsselt.
 Schnittstelle:
     DEFAULT_SETTINGS                   – alle bekannten Schlüssel mit Standardwerten
-    settings_file() -> Path            – Speicherort
-    load_settings() -> dict            – unbekannte/kaputte Werte werden ignoriert
+    settings_file() -> Path            – aktiver Speicherort (federcode_settings.json)
+    load_settings() -> dict            – lädt & entschlüsselt (inkl. Legacy-Fallback)
     reset_settings(dict) -> dict       – Standardwerte; Verlauf und Fensterlage bleiben
-    save_settings(dict) -> bool        – sicher speichern (Zwischendatei + Austausch)
+    save_settings(dict) -> bool        – sicher speichern (DPAPI-verschlüsselte Keys + Austausch)
     export_settings(dict, path)        – Einstellungen als JSON-Datei exportieren (ohne API-Keys)
     import_settings(path, base) -> dict – JSON-Datei prüfen und gültige Werte übernehmen
     add_recent(liste, pfad, max_anzahl) -> neue Liste (neuester zuerst)
@@ -22,8 +22,9 @@ import json
 import os
 from pathlib import Path
 
-from . import APP_NAME
-from .platform_keys import config_dir, default_font, default_font_size
+from .config_store import candidate_read_files, resolve_settings_file
+from .platform_keys import default_font, default_font_size
+from .secret_store import decrypt_settings_secrets, encrypt_settings_secrets
 from .settings_v33 import merge_v33_secrets
 from .settings_v3 import (
     V3_ALLOWED_ENUMS, V3_DEFAULT_SETTINGS, V3_INT_RANGES,
@@ -94,7 +95,7 @@ _INT_RANGES = {
 
 
 def settings_file() -> Path:
-    return config_dir() / APP_NAME / "settings.json"
+    return resolve_settings_file()
 
 
 def _fresh_defaults() -> dict:
@@ -122,30 +123,36 @@ def _validate_value(key: str, value):
 
 
 def load_settings() -> dict:
-    """Standardwerte + gespeicherte Werte (nur bekannte Schlüssel, passender Typ)."""
+    """Standardwerte + gespeicherte Werte (nur bekannte Schlüssel, Keys entschlüsselt)."""
     data = _fresh_defaults()
-    try:
-        with open(settings_file(), "r", encoding="utf-8") as f:
-            stored = json.load(f)
-    except (OSError, ValueError):
-        return data
+    stored = None
+    for candidate in candidate_read_files():
+        try:
+            with open(candidate, "r", encoding="utf-8") as f:
+                parsed = json.load(f)
+            if isinstance(parsed, dict):
+                stored = parsed
+                break
+        except (OSError, ValueError):
+            continue
     if isinstance(stored, dict):
         for key in DEFAULT_SETTINGS:
             if key in stored:
                 ok, cleaned = _validate_value(key, stored[key])
                 if ok:
                     data[key] = cleaned
-    return data
+    return decrypt_settings_secrets(data)
 
 
 def save_settings(settings: dict) -> bool:
-    """Speichert die Einstellungen. Gibt False zurück, wenn es nicht klappt."""
+    """Speichert alle Einstellungen sicher (API-Keys unter Windows DPAPI-verschlüsselt)."""
     path = settings_file()
     tmp = path.with_suffix(".tmp")
+    to_write = encrypt_settings_secrets(settings)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(settings, f, indent=2, ensure_ascii=False)
+            json.dump(to_write, f, indent=2, ensure_ascii=False)
         os.replace(tmp, path)
         return True
     except OSError:
@@ -198,7 +205,7 @@ def import_settings(path, base: dict | None = None) -> dict:
         raise ValueError("Keine gültigen FederCode-Einstellungen in der Datei gefunden.")
     if isinstance(base, dict):
         merged = merge_v33_secrets(base, merged)
-    return merged
+    return decrypt_settings_secrets(merged)
 
 
 # Beim „Zurücksetzen“ bleiben Verlauf und Fensterlage erhalten (keine Vorlieben).

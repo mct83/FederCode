@@ -88,11 +88,12 @@ def open_command_palette(app) -> tk.Toplevel:
     """Öffnet die themegestylte Befehlspalette."""
     c = app.c
     win = tk.Toplevel(app.root)
+    win.withdraw()
     win.title(tr("Befehlspalette"))
     win.configure(bg=c["panel_bg"])
     win.transient(app.root)
-    win.geometry("560x380")
-    win.minsize(400, 260)
+    win.resizable(True, True)
+    win.minsize(640, 420)
 
     all_cmds = collect_commands(app)
     shown = [list(all_cmds)]
@@ -158,5 +159,5 @@ def open_command_palette(app) -> tk.Toplevel:
     win.bind("<Escape>", lambda e: win.destroy())
 
     _refresh()
-    style_toplevel(win, app=app, focus_widget=entry)
+    style_toplevel(win, app=app, width=780, height=560, focus_widget=entry)
     return win

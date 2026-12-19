@@ -63,7 +63,7 @@ class TestLineIndex(unittest.TestCase):
 
 class TestSettings(unittest.TestCase):
     def test_roundtrip_and_bad_values(self):
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"APPDATA": d}):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"APPDATA": d, "FEDERCODE_CONFIG_DIR": d}):
             self.assertEqual(settings.load_settings()["theme"], "dark")
             s = settings.load_settings()
             s["font_size"] = 14

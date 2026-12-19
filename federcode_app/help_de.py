@@ -237,4 +237,5 @@ from .help_v3_de import HELP_V3_DE
 _idx = next(i for i, x in enumerate(HELP) if x[0] == 'statusbar')
 from .help_v33_de import HELP_V33_DE
 from .help_v34_de import HELP_V34_DE
+from .help_v35_de import HELP_V35_DE
 HELP[_idx:_idx] = HELP_V3_DE + HELP_V33_DE + HELP_V34_DE

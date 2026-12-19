@@ -1,6 +1,6 @@
 @echo off
 rem ------------------------------------------------------------------
-rem  build_msi.bat – baut dist\FederCode-3.4.0.msi mit dem WiX Toolset v5.
+rem  build_msi.bat – baut dist\FederCode-3.5.0.msi mit dem WiX Toolset v5.
 rem  Einmalig vorher installieren (Eingabeaufforderung):
 rem      winget install Microsoft.DotNet.SDK.8
 rem      dotnet tool install --global wix --version 5.0.2
@@ -14,15 +14,15 @@ where wix >nul 2>nul || (
   echo WiX fehlt. Bitte ausfuehren:  dotnet tool install --global wix --version 5.0.2
   goto :fehler
 )
-if not exist "..\dist\FederCode-3.4.0.exe" (
+if not exist "..\dist\FederCode-3.5.0.exe" (
   echo Die EXE fehlt. Bitte zuerst build_exe.bat ausfuehren.
   goto :fehler
 )
 
-wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.4.0.msi || goto :fehler
+wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.5.0.msi || goto :fehler
 
 echo.
-echo Fertig: dist\FederCode-3.4.0.msi
+echo Fertig: dist\FederCode-3.5.0.msi
 pause
 exit /b 0
 

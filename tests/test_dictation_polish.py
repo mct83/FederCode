@@ -73,7 +73,7 @@ class TestDictationPolishLogic(unittest.TestCase):
         self.assertEqual(DEFAULT_SETTINGS["dictation_polish_mode"], "clean")
 
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.dict(os.environ, {"APPDATA": tmp, "XDG_CONFIG_HOME": tmp}):
+            with mock.patch.dict(os.environ, {"APPDATA": tmp, "XDG_CONFIG_HOME": tmp, "FEDERCODE_CONFIG_DIR": tmp}):
                 s = load_settings()
                 s["dictation_ai_polish"] = True
                 s["dictation_polish_mode"] = "checklist"

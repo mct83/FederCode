@@ -14,6 +14,9 @@ Benutzt von: settings_v3.py, settings.py, settings_tab_v33.py.
 """
 
 from .settings_v34 import V34_ALLOWED_ENUMS, V34_DEFAULT_SETTINGS
+from .settings_v35 import (
+    V35_ALLOWED_ENUMS, V35_DEFAULT_SETTINGS, merge_v35_secrets, sanitize_v35_for_export,
+)
 
 TEMPLATE_CHOICES = ("none", "yaml", "html", "csv", "json", "markdown")
 OUTPUT_MODES = ("window", "clipboard", "replace", "insert")
@@ -35,11 +38,13 @@ V33_DEFAULT_SETTINGS = {
     # Externe Werkzeuge (external_tools.py)
     "external_tools": [],
     **V34_DEFAULT_SETTINGS,
+    **V35_DEFAULT_SETTINGS,
 }
 
 V33_ALLOWED_ENUMS = {
     "default_new_template": TEMPLATE_CHOICES,
     **V34_ALLOWED_ENUMS,
+    **V35_ALLOWED_ENUMS,
 }
 
 V33_INT_RANGES = {
@@ -89,7 +94,7 @@ def sanitize_v33_for_export(payload: dict) -> dict:
     for k in SECRET_KEYS:
         if k in out:
             out[k] = ""
-    return out
+    return sanitize_v35_for_export(out)
 
 
 def merge_v33_secrets(base: dict, imported: dict) -> dict:
@@ -98,4 +103,4 @@ def merge_v33_secrets(base: dict, imported: dict) -> dict:
     for k in SECRET_KEYS:
         if not out.get(k) and base.get(k):
             out[k] = base[k]
-    return out
+    return merge_v35_secrets(base, out)

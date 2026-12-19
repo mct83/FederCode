@@ -23,11 +23,12 @@ def open_settings(app, initial_tab: int = 0) -> tk.Toplevel:
     """Öffnet das mehrseitige Einstellungsfenster (OK, Übernehmen, Export/Import, Reset)."""
     s, c = app.settings, app.c
     win = tk.Toplevel(app.root)
+    win.withdraw()
     win.title(tr("Einstellungen"))
     win.configure(bg=c["panel_bg"])
     win.transient(app.root)
     win.resizable(True, True)
-    win.minsize(760, 560)
+    win.minsize(780, 580)
 
     prefix = configure_ttk_style(win, c)
     nb = ttk.Notebook(win, style=f"{prefix}.TNotebook")
@@ -100,6 +101,6 @@ def open_settings(app, initial_tab: int = 0) -> tk.Toplevel:
 
     win.bind("<Return>", lambda e: _apply(True))
     win.bind("<Escape>", lambda e: win.destroy())
+    style_toplevel(win, app=app, width=860, height=660, focus_widget=nb)
     win.grab_set()
-    win.focus_set()
     return win

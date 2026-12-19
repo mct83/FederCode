@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/federcode-banner.svg" alt="FederCode 3.4.0 – Leichtgewichtiger Text-, Code- &amp; KI-Editor für Windows" width="100%">
+  <img src="docs/images/federcode-banner.svg" alt="FederCode 3.5.0 – Leichtgewichtiger Text-, Code- &amp; KI-Editor für Windows" width="100%">
 </p>
 
-# FederCode 3.4.0
+# FederCode 3.5.0
 
 Ein leichtgewichtiger, modularer **Text- und Code-Editor** für Windows (und lauffähig unter macOS & Linux), entwickelt mit **Python 3 + tkinter** – **100 % Python-Standardbibliothek**, ohne externe Laufzeit-Pakete.
 
@@ -10,12 +10,22 @@ Entwickelt von **Sebastian Teschner**.
 
 ---
 
+## ✨ Neu in FederCode 3.5.0 (Windows-only)
+
+- **Garantiert zentriertes Einstellungsfenster:** Öffnet versteckt vorgebaut und sauber mittig über dem Hauptfenster (mit `<Map>`-Guard – nie mehr oben links).
+- **Größere Befehlspalette (`Strg+K`):** `780×560` (min. `640×420`, frei vergrößerbar, zentriert) für bequem lesbare Befehle und Tastenkürzel.
+- **Größeres Hilfe-Fenster (`F1`):** `1120×820` (automatisch auf max. 90 % Bildschirmgröße begrenzt, zentriert, frei vergrößerbar).
+- **Persistente Konfigurationsdatei (`federcode_settings.json`):** Speichert standardmäßig neben der Standalone-EXE bzw. im MSI-Installationsordner (mit `Users`-Schreibrechten & automatischer Übernahme bei Updates; AppData-Fallback) sowie optionalem eigenem Speicherpfad unter *Einstellungen → Allgemein*.
+- **Windows-DPAPI-Verschlüsselung:** Alle KI-API-Keys, der MCP-API-Key und Webhook-Tokens werden unter Windows über `crypt32.dll` (`dpapi:v1:…`) verschlüsselt gespeichert – kein Klartext auf der Festplatte.
+- **API-Schlüssel-Export/-Import (PC-Umzug):** Passwortgeschützte `.fckeys`-Dateien (PBKDF2-HMAC-SHA256 mit 200.000 Iterationen + Encrypt-then-MAC mit HMAC-SHA256) direkt unter *Einstellungen → KI & MCP*.
+- **Englischer MCP- & KI-System-Prompt + wählbare Antwortsprache (DE/EN):** Standard-System-Prompt auf Englisch mit umschaltbarer KI-Antwortsprache (*Deutsch* / *Englisch*, plus `FEDERCODE_AI_LANG`).
+
 ## 🖼️ Einblicke & Screenshots
 
 ### Hauptfenster im Dark Mode (Tabs, Syntax-Highlighting & Code-Folding)
 
 <p align="center">
-  <img src="docs/images/screenshot-dark-editor.svg" alt="FederCode 3.4.0 im Dark Mode mit mehreren Tabs, Python-Syntax-Highlighting und klickbaren Code-Folding-Pfeilen" width="100%">
+  <img src="docs/images/screenshot-dark-editor.svg" alt="FederCode 3.5.0 im Dark Mode mit mehreren Tabs, Python-Syntax-Highlighting und klickbaren Code-Folding-Pfeilen" width="100%">
 </p>
 
 *Mehrere offene Tabs, Zeilennummern mit klickbaren Code-Folding-Pfeilen (`▾` / `▸`, eingeklappter Block inkl. Zeilenhinweis), hervorgehobene aktive Zeile und informative Statusleiste.*
@@ -27,12 +37,12 @@ Entwickelt von **Sebastian Teschner**.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/screenshot-ai-chat.svg" alt="FederCode 3.4.0 KI-Chat mit Kontextübergabe und direkter Editor-Übernahme" width="100%">
+      <img src="docs/images/screenshot-ai-chat.svg" alt="FederCode 3.5.0 KI-Chat mit Kontextübergabe und direkter Editor-Übernahme" width="100%">
       <br>
       <sub><b>KI-Chat (<code>Strg+Alt+C</code>):</b> Multi-Turn-Dialog mit lokalen &amp; Cloud-Providern, optionalem Editor-Kontext, <i>Immer im Vordergrund</i> und direkter Übernahme (<i>Markierung ersetzen</i>, <i>Am Cursor einfügen</i>, <i>Als Diff vergleichen</i>).</sub>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/screenshot-settings.svg" alt="FederCode 3.4.0 Einstellungen-Dialog mit 7 Reitern und Windows-System-Theme" width="100%">
+      <img src="docs/images/screenshot-settings.svg" alt="FederCode 3.5.0 Einstellungen-Dialog mit 7 Reitern und Windows-System-Theme" width="100%">
       <br>
       <sub><b>Einstellungen-Dialog:</b> 7 übersichtliche Reiter für Design (inkl. <i>Windows-System-Theme</i> &amp; Titelleisten-Sync), Sprache (DE/EN), Schriftvorschau, Tab-Modus, KI &amp; MCP sowie Web &amp; Plug-ins.</sub>
     </td>
@@ -42,7 +52,7 @@ Entwickelt von **Sebastian Teschner**.
 ### Light Mode & JSON-Folding
 
 <p align="center">
-  <img src="docs/images/screenshot-light-mode.svg" alt="FederCode 3.4.0 im Light Mode mit JSON-Syntax-Highlighting und Code-Folding" width="100%">
+  <img src="docs/images/screenshot-light-mode.svg" alt="FederCode 3.5.0 im Light Mode mit JSON-Syntax-Highlighting und Code-Folding" width="100%">
 </p>
 
 *Helles Design (oder automatisches Windows-System-Theme) mit JSON-Syntax-Highlighting, einklappbaren JSON-Blöcken (`▾` / `▸`) und Statusleiste.*
@@ -55,7 +65,7 @@ Entwickelt von **Sebastian Teschner**.
 - **Modular & wartbar für lokale KI:** Jede Python-Datei bleibt kompakt (≤ 300 Zeilen pro Modul), klar getrennt in Logik, UI, i18n, Themes und Tests (siehe `REGELN_LOKALE_KI.md`).
 - **Zweisprachig (DE / EN):** Oberfläche, Menüs, Einstellungen, Hilfe (`F1`) und Änderungsprotokoll schalten sofort zwischen Deutsch (Standard) und Englisch um.
 - **5 Farb-Themes:** Dunkel, Hell, Nord, Sepia (Warm) und Hoher Kontrast.
-- **Umfangreiche Testsuite:** **440 automatisierte Tests** (`unittest`) + `smoke_test.py` (`SMOKE-TEST OK`).
+- **Umfangreiche Testsuite:** **447 automatisierte Tests** (`unittest`) + `smoke_test.py` (`SMOKE-TEST OK`).
 - **KI-Assistent & MCP-Server:** Multi-Provider-Anbindung (Strata/LM Studio, Hermes Agent, Grok, OpenAI/ChatGPT, Claude, Gemini, Benutzerdefiniert) plus eigenständiger MCP-Server (`federcode_mcp.py`).
 
 ---
@@ -76,7 +86,7 @@ python3 federcode.py            :: macOS / Linux
 ```bat
 py smoke_test.py                                :: Schneller Start- & GUI-Smoke-Test ("SMOKE-TEST OK")
 run_tests.bat                                   :: Komplette Testsuite unter Windows
-py -3 -m unittest discover -s tests -t . -v     :: Alle 440 Tests direkt ausführen
+py -3 -m unittest discover -s tests -t . -v     :: Alle 447 Tests direkt ausführen
 ```
 
 ---
@@ -113,13 +123,13 @@ Was passiert dabei automatisch?
 1. PyInstaller wird installiert bzw. aktualisiert.
 2. Alle automatisierten Tests laufen durch (`py -3 -m unittest discover -s tests -t .`). Bei einem Fehler wird **keine** EXE gebaut und die fehlgeschlagenen Tests werden namentlich samt Protokoll `build\test_protokoll.txt` angezeigt.
 3. PyInstaller baut anhand von `packaging\FederCode.spec` die fertige Datei:
-   **Ergebnis:** `dist\FederCode-3.4.0.exe`
+   **Ergebnis:** `dist\FederCode-3.5.0.exe`
 
 > **Nur für Notfälle:** `packaging\build_exe.bat --ohne-tests` überspringt die Testsuite (die erzeugte EXE ist dann ungeprüft).
 
 ### 3. Windows-MSI-Installer bauen
 
-Voraussetzung: `dist\FederCode-3.4.0.exe` existiert bereits (Schritt 2).
+Voraussetzung: `dist\FederCode-3.5.0.exe` existiert bereits (Schritt 2).
 
 ```bat
 packaging\build_msi.bat
@@ -127,10 +137,10 @@ packaging\build_msi.bat
 
 Der Befehl ruft intern auf:
 ```bat
-wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.4.0.msi
+wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.5.0.msi
 ```
 
-**Ergebnis:** `dist\FederCode-3.4.0.msi`
+**Ergebnis:** `dist\FederCode-3.5.0.msi`
 
 Besonderheiten des MSI-Pakets (`packaging\FederCode.wxs`):
 - **Fester `UpgradeCode`:** Windows erkennt neue FederCode-Versionen automatisch als Upgrade über eine bestehende Installation (niemals ändern!).
@@ -158,7 +168,7 @@ Die vollständige technische Historie steht außerdem in `CHANGELOG.md` und im P
 - **Windows-System-Design & DWM-Titelleiste:** Theme passt sich auf Wunsch dem Windows-Hell/Dunkel-Modus an, inkl. passender Titelleiste.
 - **Rechtsklick-Onlinesuche:** Markierten Text im Web suchen; Suchmaschine unter *Einstellungen → Web & Plug-ins* einstellbar (Standard: google.com).
 - **Ausführliche Hilfe** direkt in den Dialogen für Plug-ins und Externe Werkzeuge.
-- **440 Tests grün** + `SMOKE-TEST OK`.
+- **447 Tests grün** + `SMOKE-TEST OK`.
 
 ### Version 3.3.0 (19.12.2026) – 9 neue Power-Werkzeuge
 1. **CSV-/Tabellen-Helfer** (*Extras → CSV-/Tabellen-Helfer …*): Automatische Trennzeichen-Erkennung (`,`, `;`, Tab), Formatierung als Markdown-Tabelle, Spalten-Sortierung (alphabetisch & numerisch inkl. deutschem Komma) sowie Spalten-Statistik (Anzahl, Summe, Durchschnitt, Min, Max).
@@ -240,13 +250,13 @@ FederCode/
 ├── run_tests.bat                   # Windows-Teststarter
 ├── make_icon.py                    # Erzeugt icon.ico & icon.png (mit Pillow)
 ├── REGELN_LOKALE_KI.md             # Verbindliche Entwicklungs- & Architekturregeln (≤ 300 Zeilen/Datei)
-├── PROMPT_kurz_Update_3.4.0.md     # Fertiger Kurz-Prompt für lokale KI (Test, Build & Abnahme)
+├── PROMPT_kurz_Update_3.5.0.md     # Fertiger Kurz-Prompt für lokale KI (Test, Build & Abnahme)
 ├── CHANGELOG.md                    # Vollständiges Änderungsprotokoll
 ├── federcode_app/                  # Alle Editor-, UI-, KI-, Tool- & Plugin-Module (118 Dateien)
 ├── packaging/                      # PyInstaller (.spec), WiX (.wxs) & Windows/macOS Build-Skripte
-├── tests/                          # Automatisierte Unit- & GUI-Tests (45 Dateien, 440 Tests)
+├── tests/                          # Automatisierte Unit- & GUI-Tests (45 Dateien, 447 Tests)
 ├── Beispiele/                      # Beispieldateien (Python, JSON, XML, Markdown, CSV, Log, ...)
 └── plugins_example/                # Beispiel-Plug-in als Vorlage
 ```
 
-Wer mit einer lokalen KI (z. B. LM Studio / Strata / Ollama) weiterentwickelt oder baut, findet in `REGELN_LOKALE_KI.md` die verbindlichen Leitplanken und in `PROMPT_kurz_Update_3.4.0.md` den direkt kopierbaren Arbeits-Prompt für Version 3.4.0.
+Wer mit einer lokalen KI (z. B. LM Studio / Strata / Ollama) weiterentwickelt oder baut, findet in `REGELN_LOKALE_KI.md` die verbindlichen Leitplanken und in `PROMPT_kurz_Update_3.5.0.md` den direkt kopierbaren Arbeits-Prompt für Version 3.4.0.

@@ -3,6 +3,23 @@
 Regel: Jede Änderung bekommt eine neue Versionsnummer (Fehlerkorrektur → 2.2.1,
 neue Funktion → 2.3.0) und einen Abschnitt hier oben.
 
+## 3.5.0 (2026-12-20)
+
+### Neu & Verbessert (Windows-only Release)
+- **Garantiert zentriertes Einstellungsfenster:** `settings_dialog.py` und `window_utils.py` bauen Dialoge versteckt (`withdraw()`) auf, zentrieren relativ zum Elternfenster mit Bildschirm-Clamping, zeigen dann via `deiconify()` an und sichern gegen Windows-WM-Resets auf `(0, 0)` per einmaligem `<Map>`/`after_idle`-Guard ab.
+- **Größere Befehlspalette (`Strg+K`):** Öffnet jetzt mit `780×560` (Mindestgröße `640×420`, frei vergrößerbar, zentriert), sodass Befehlsnamen und Tastenkürzel bequem ohne Abschneiden lesbar sind.
+- **Größeres Hilfe-Fenster (`F1`):** Öffnet jetzt mit `1120×820` (automatisch auf max. 90 % der Bildschirmbreite/-höhe begrenzt, zentriert, frei vergrößerbar).
+- **Persistente Konfigurationsdatei (`federcode_settings.json`) & eigener Speicherpfad:**
+  - Standalone-EXE speichert standardmäßig direkt neben der `.exe`.
+  - MSI-Installer legt Schreibrechte für `Users` auf `INSTALLFOLDER` an (`<CreateFolder><Permission User="Users" GenericAll="yes" /></CreateFolder>`), sodass `federcode_settings.json` im Installationsordner liegt und bei MSI-Updates (`MajorUpgrade`) automatisch erhalten bleibt.
+  - Automatischer AppData-Fallback bei schreibgeschützten Ordnern und saubere Test-Isolation via `FEDERCODE_CONFIG_DIR` / `FEDERCODE_CONFIG_PATH`.
+  - Optionaler eigener Speicherort in *Einstellungen → Allgemein* (*Ordner wählen …* / *Standard wiederherstellen*, gespeichert in `config_location.json`).
+- **Windows-DPAPI-Verschlüsselung (`secret_store.py`):** Alle KI-API-Keys, der MCP-API-Key und Webhook-Tokens werden unter Windows über `crypt32.dll` (`CryptProtectData` / `CryptUnprotectData`, `dpapi:v1:…`) verschlüsselt gespeichert. Kein Klartext-Key auf der Platte; Legacy-Klartext wird beim nächsten Speichern automatisch geschützt.
+- **API-Schlüssel-Export/-Import für PC-Umzug (`key_migration.py`):** Passwortgeschützte `.fckeys`-Dateien (PBKDF2-HMAC-SHA256 mit 200.000 Iterationen, SHA-256-CTR + Encrypt-then-MAC mit HMAC-SHA256) direkt unter *Einstellungen → KI & MCP*.
+- **Englischer MCP- & KI-System-Prompt + wählbare Antwortsprache (DE/EN):** Standard-System-Prompt auf Englisch für hohe Modellqualität; neue Einstellung `ai_response_language` (`de` / `en`) in *Einstellungen → KI & MCP* sowie `FEDERCODE_AI_LANG`-Override in `federcode_mcp.py`.
+
+---
+
 ## 3.4.0 – 19.12.2026
 
 ### Neu
