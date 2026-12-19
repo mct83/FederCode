@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 690" width="960" height="690" role="img" aria-label="FederCode 3.4.0 KI-Chat">
+  <defs>
+    <filter id="sh2" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="960" height="690" fill="#0f172a"/>
+  <g filter="url(#sh2)">
+    <rect x="14" y="14" width="932" height="662" rx="12" fill="#252526" stroke="#475569" stroke-width="1.2"/>
+    <path d="M26 14 H934 A12 12 0 0 1 946 26 V48 H14 V26 A12 12 0 0 1 26 14 Z" fill="#1b1f26"/>
+    <circle cx="34" cy="31" r="6" fill="#c084fc"/>
+    <text x="48" y="36" fill="#e2e8f0" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13" font-weight="600">KI-Chat (Strata / LM Studio (lokal)) – FederCode 3.4.0</text>
+    <line x1="848" y1="31" x2="858" y2="31" stroke="#94a3b8" stroke-width="1.6"/>
+    <rect x="880" y="26" width="10" height="10" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+    <path d="M912 26 L922 36 M922 26 L912 36" stroke="#94a3b8" stroke-width="1.6"/>
+
+    <rect x="32" y="64" width="16" height="16" rx="3" fill="#0e639c" stroke="#38bdf8" stroke-width="1.2"/>
+    <path d="M35.5 72 L38.5 75.5 L44.5 68.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="56" y="77" fill="#e2e8f0" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13.5">Aktuellen Editor-Text als Kontext mitgeben</text>
+
+    <rect x="816" y="58" width="112" height="30" rx="6" fill="#333338" stroke="#52525b" stroke-width="1"/>
+    <text x="872" y="78" text-anchor="middle" fill="#f1f5f9" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13">Neuer Chat</text>
+
+    <rect x="32" y="100" width="896" height="416" rx="8" fill="#1e1e1e" stroke="#3f3f46" stroke-width="1"/>
+    <text x="48" y="128" fill="#569cd6" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700">Du:</text>
+    <text x="48" y="150" fill="#e5e7eb" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13.5">Kannst du berechne_tagesbericht() so erweitern, dass auch der Raum mit der niedrigsten</text>
+    <text x="48" y="169" fill="#e5e7eb" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13.5">Temperatur zurückgegeben wird?</text>
+
+    <text x="48" y="198" fill="#ce9178" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700">Strata / LM Studio (lokal):</text>
+    <text x="48" y="218" fill="#d4d4d4" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13.5">Klar! Hier ist die erweiterte Funktion mit dem zusätzlichen Feld <tspan fill="#9cdcfe" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace">kuehlster_raum</tspan>:</text>
+
+    <rect x="48" y="226" width="860" height="236" rx="6" fill="#141821" stroke="#334155" stroke-width="1"/>
+    <text x="56" y="246" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">def berechne_tagesbericht(punkte: list[Messpunkt]) -&gt; dict[str, object]:</text><text x="56" y="265" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">    if not punkte:</text><text x="56" y="284" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">        return {&quot;durchschnitt_c&quot;: 0.0, &quot;gesamt_watt&quot;: 0.0}</text><text x="56" y="303" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve"></text><text x="56" y="322" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">    avg_temp = round(mean(p.temperatur for p in punkte), 2)</text><text x="56" y="341" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">    total_w  = round(sum(p.leistung_watt for p in punkte), 1)</text><text x="56" y="360" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">    return {</text><text x="56" y="379" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">        &quot;durchschnitt_c&quot;: avg_temp,</text><text x="56" y="398" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">        &quot;gesamt_watt&quot;: total_w,</text><text x="56" y="417" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">        &quot;spitzenraum&quot;: max(punkte, key=lambda p: p.leistung_watt).raum,</text><text x="56" y="436" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">        &quot;kuehlster_raum&quot;: min(punkte, key=lambda p: p.temperatur).raum,</text><text x="56" y="455" fill="#e2e8f0" font-family="'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="13" xml:space="preserve">    }</text>
+
+    <text x="48" y="490" fill="#cbd5e1" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13">Du kannst den Code direkt unten per Klick auf <tspan fill="#38bdf8" font-weight="600">Markierung ersetzen</tspan> oder <tspan fill="#38bdf8" font-weight="600">Als Diff vergleichen</tspan> übernehmen.</text>
+
+    <rect x="32" y="528" width="184" height="32" rx="6" fill="#2d3748" stroke="#60a5fa" stroke-width="1"/><text x="124.0" y="549" text-anchor="middle" fill="#f8fafc" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Gesamten Text ersetzen</text><rect x="226" y="528" width="162" height="32" rx="6" fill="#0e639c" stroke="#38bdf8" stroke-width="1"/><text x="307.0" y="549" text-anchor="middle" fill="#f8fafc" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Markierung ersetzen</text><rect x="398" y="528" width="156" height="32" rx="6" fill="#2d3748" stroke="#64748b" stroke-width="1"/><text x="476.0" y="549" text-anchor="middle" fill="#f8fafc" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Am Cursor einfügen</text><rect x="564" y="528" width="156" height="32" rx="6" fill="#2d3748" stroke="#64748b" stroke-width="1"/><text x="642.0" y="549" text-anchor="middle" fill="#f8fafc" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Als Diff vergleichen</text><rect x="730" y="528" width="96" height="32" rx="6" fill="#2d3748" stroke="#64748b" stroke-width="1"/><text x="778.0" y="549" text-anchor="middle" fill="#f8fafc" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13" font-weight="500">Kopieren</text>
+
+    <rect x="32" y="572" width="778" height="46" rx="6" fill="#1e1e1e" stroke="#4b5563" stroke-width="1"/>
+    <text x="46" y="600" fill="#9ca3af" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13.5">Nachfolgefrage eingeben … (z. B. „Schreibe noch einen Unit-Test dafür“)</text>
+    <rect x="822" y="572" width="106" height="46" rx="6" fill="#0e639c" stroke="#38bdf8" stroke-width="1"/>
+    <text x="875" y="600" text-anchor="middle" fill="#ffffff" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">Senden</text>
+
+    <rect x="32" y="636" width="16" height="16" rx="3" fill="#0e639c" stroke="#38bdf8" stroke-width="1.2"/>
+    <path d="M35.5 644 L38.5 647.5 L44.5 640.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="56" y="649" fill="#e2e8f0" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13">Immer im Vordergrund</text>
+    <text x="232" y="649" fill="#94a3b8" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="12.5">Tipp: Strg+Enter zum Senden</text>
+
+    <rect x="822" y="630" width="106" height="30" rx="6" fill="#333338" stroke="#52525b" stroke-width="1"/>
+    <text x="875" y="650" text-anchor="middle" fill="#e2e8f0" font-family="'Segoe UI', 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif" font-size="13">Schließen</text>
+  </g>
+</svg>

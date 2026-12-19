@@ -1,8 +1,51 @@
+<p align="center">
+  <img src="docs/images/federcode-banner.svg" alt="FederCode 3.4.0 – Leichtgewichtiger Text-, Code- &amp; KI-Editor für Windows" width="100%">
+</p>
+
 # FederCode 3.4.0
 
 Ein leichtgewichtiger, modularer **Text- und Code-Editor** für Windows (und lauffähig unter macOS & Linux), entwickelt mit **Python 3 + tkinter** – **100 % Python-Standardbibliothek**, ohne externe Laufzeit-Pakete.
 
 Entwickelt von **Sebastian Teschner**.
+
+---
+
+## 🖼️ Einblicke & Screenshots
+
+### Hauptfenster im Dark Mode (Tabs, Syntax-Highlighting & Code-Folding)
+
+<p align="center">
+  <img src="docs/images/screenshot-dark-editor.svg" alt="FederCode 3.4.0 im Dark Mode mit mehreren Tabs, Python-Syntax-Highlighting und klickbaren Code-Folding-Pfeilen" width="100%">
+</p>
+
+*Mehrere offene Tabs, Zeilennummern mit klickbaren Code-Folding-Pfeilen (`▾` / `▸`, eingeklappter Block inkl. Zeilenhinweis), hervorgehobene aktive Zeile und informative Statusleiste.*
+
+---
+
+### KI-Chat (`Strg+Alt+C`) & Einstellungen
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/screenshot-ai-chat.svg" alt="FederCode 3.4.0 KI-Chat mit Kontextübergabe und direkter Editor-Übernahme" width="100%">
+      <br>
+      <sub><b>KI-Chat (<code>Strg+Alt+C</code>):</b> Multi-Turn-Dialog mit lokalen &amp; Cloud-Providern, optionalem Editor-Kontext, <i>Immer im Vordergrund</i> und direkter Übernahme (<i>Markierung ersetzen</i>, <i>Am Cursor einfügen</i>, <i>Als Diff vergleichen</i>).</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/screenshot-settings.svg" alt="FederCode 3.4.0 Einstellungen-Dialog mit 7 Reitern und Windows-System-Theme" width="100%">
+      <br>
+      <sub><b>Einstellungen-Dialog:</b> 7 übersichtliche Reiter für Design (inkl. <i>Windows-System-Theme</i> &amp; Titelleisten-Sync), Sprache (DE/EN), Schriftvorschau, Tab-Modus, KI &amp; MCP sowie Web &amp; Plug-ins.</sub>
+    </td>
+  </tr>
+</table>
+
+### Light Mode & JSON-Folding
+
+<p align="center">
+  <img src="docs/images/screenshot-light-mode.svg" alt="FederCode 3.4.0 im Light Mode mit JSON-Syntax-Highlighting und Code-Folding" width="100%">
+</p>
+
+*Helles Design (oder automatisches Windows-System-Theme) mit JSON-Syntax-Highlighting, einklappbaren JSON-Blöcken (`▾` / `▸`) und Statusleiste.*
 
 ---
 
