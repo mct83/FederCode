@@ -20,10 +20,11 @@ from . import (
 from .anonymizer import PrivacyAnonymizer
 from .code_folding import CodeFoldingManager
 from .i18n import tr
+from .v34_wiring import V34Actions
 from .webhook_bridge import WebhookCommandServer
 
 
-class V33Actions:
+class V33Actions(V34Actions):
     """Mixin für alle neuen 3.3.0-Funktionen (über V3Actions in FederCodeApp eingebunden)."""
 
     def _init_v33(self):
@@ -31,6 +32,7 @@ class V33Actions:
         self.code_folding = CodeFoldingManager(self)
         self.webhook_server: WebhookCommandServer | None = None
         self.editor.gutter.bind("<Double-Button-1>", self.code_folding.on_gutter_double_click, add="+")
+        self._init_v34()
 
     def _start_v33_services(self):
         self.sync_webhook_listener()
@@ -38,12 +40,14 @@ class V33Actions:
     def _apply_v33_theme(self):
         if hasattr(self, "code_folding"):
             self.code_folding.sync_with_settings()
+        self._apply_v34_theme()
 
     def _apply_v33_settings(self):
         if hasattr(self, "code_folding"):
             self.code_folding.sync_with_settings()
         self.sync_webhook_listener()
         self.refresh_external_tools()
+        self._apply_v34_settings()
 
     def _shutdown_v33(self):
         if getattr(self, "webhook_server", None) is not None:

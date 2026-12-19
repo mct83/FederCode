@@ -3,10 +3,10 @@
   FederCode.wxs – MSI-Installationspaket mit Installations-Dialog
   (WiX Toolset v5, Schema v4).
 
-  Voraussetzung: dist\FederCode-3.3.0.exe wurde mit build_exe.bat gebaut.
+  Voraussetzung: dist\FederCode-3.4.0.exe wurde mit build_exe.bat gebaut.
   Einmalig vorher:  wix extension add -g WixToolset.UI.wixext/5.0.2
   Bauen (im Ordner packaging\):
-      wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.3.0.msi
+      wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.4.0.msi
   Oder einfach: build_msi.bat
 
   Was das MSI macht:
@@ -24,7 +24,7 @@
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="FederCode"
            Manufacturer="Sebastian Teschner"
-           Version="3.3.0"
+           Version="3.4.0"
            UpgradeCode="13cd64ab-d163-4b2e-9e90-1d30c3fb9293"
            Language="1031"
            Scope="perMachine">
@@ -41,7 +41,7 @@
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="INSTALLFOLDER" Name="FederCode">
         <Component Id="FederCodeExe">
-          <File Id="FederCodeExeFile" Source="..\dist\FederCode-3.3.0.exe"
+          <File Id="FederCodeExeFile" Source="..\dist\FederCode-3.4.0.exe"
                 Name="FederCode.exe" KeyPath="yes" />
         </Component>
       </Directory>

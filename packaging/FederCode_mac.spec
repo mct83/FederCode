@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller-Bauplan für FederCode 3.3.0 als macOS-App (FederCode.app)
+# PyInstaller-Bauplan für FederCode 3.4.0 als macOS-App (FederCode.app)
 #
 # NUR AUF DEM MAC bauen (PyInstaller kann keine Mac-Apps auf Windows/Linux bauen).
 # Am einfachsten:  ./packaging/build_mac.sh
@@ -17,7 +17,7 @@
 import os
 import sys
 
-VERSION = "3.3.0"
+VERSION = "3.4.0"
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))   # Projektordner
 sys.path.insert(0, SPECPATH)

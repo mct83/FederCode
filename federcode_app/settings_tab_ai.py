@@ -23,21 +23,23 @@ from .ai_providers import (
 )
 from .i18n import tr
 from .settings_tabs import style_btn, style_opt, style_spin
+from .window_utils import style_toplevel
 
 
-def _show_mcp_dialog(parent, c: dict, workspace: str | None = None) -> tk.Toplevel:
+def _show_mcp_dialog(parent, c: dict, workspace: str | None = None, app=None) -> tk.Toplevel:
     snippet = mcp_config_snippet(workspace)
     win = tk.Toplevel(parent)
     win.title(tr("MCP-Server-Konfiguration (Grok Bot, Claude, Hermes, Strata)"))
     win.configure(bg=c["panel_bg"])
     win.transient(parent)
-    win.geometry("620x360")
+    win.resizable(True, True)
+    win.minsize(680, 460)
 
     tk.Label(
         win,
         text=tr("Kopiere dieses JSON-Snippet in die MCP-Konfiguration deines Clients "
                 "(z. B. Grok Bot, Claude Desktop, Hermes Agent oder Strata):"),
-        bg=c["panel_bg"], fg=c["panel_fg"], wraplength=580, justify="left",
+        bg=c["panel_bg"], fg=c["panel_fg"], wraplength=780, justify="left",
     ).pack(anchor="w", padx=12, pady=(10, 6))
 
     box = tk.Text(
@@ -64,6 +66,7 @@ def _show_mcp_dialog(parent, c: dict, workspace: str | None = None) -> tk.Toplev
     b_copy.pack(side="left")
     b_close.pack(side="right")
     win.bind("<Escape>", lambda e: win.destroy())
+    style_toplevel(win, app=app, width=840, height=620, focus_widget=box)
     return win
 
 
@@ -202,7 +205,7 @@ def add_ai_settings_tab(app, nb, prefix: str, c: dict, lbl_kw: dict):
         (tr("Verbindung testen"), _test_conn),
         (tr("Profil zurücksetzen"), _reset_one),
         (tr("Alle Profile zurücksetzen"), _reset_all),
-        (tr("MCP-Konfiguration …"), lambda: _show_mcp_dialog(tab.winfo_toplevel(), c)),
+        (tr("MCP-Konfiguration …"), lambda: _show_mcp_dialog(tab.winfo_toplevel(), c, app=app)),
     ):
         b = tk.Button(btn_row, text=text, command=cmd)
         style_btn(b, c)

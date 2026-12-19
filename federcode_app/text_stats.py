@@ -14,6 +14,7 @@ Benutzt von: app.py, statusbar.py, menus.py, tests/test_text_tools.py.
 
 import tkinter as tk
 
+from .window_utils import focus_after_map, style_toplevel
 from .i18n import tr
 
 WORDS_PER_MINUTE = 200
@@ -123,5 +124,5 @@ def show_text_stats(app) -> tk.Toplevel:
     win.bind("<Escape>", lambda e: win.destroy())
     win.bind("<Return>", lambda e: win.destroy())
     win.grab_set()
-    btn.focus_set()
+    style_toplevel(win, app=app, focus_widget=btn)
     return win

@@ -104,6 +104,9 @@ class TabActions:
 
     def new_tab(self, event=None):
         """Neuen leeren Tab anlegen und aktivieren (Strg+T / „+“)."""
+        if not self.settings.get("tabs_enabled", True):
+            self.new_file()
+            return "break"
         self._save_active_tab_state()
         self.tabs.append(self._make_empty_tab())
         self._load_tab_state(len(self.tabs) - 1)
@@ -173,11 +176,42 @@ class TabActions:
         save_settings(self.settings)
         self.apply_tab_bar_visibility()
 
+    def set_tabs_enabled(self, enabled: bool) -> bool:
+        """Schaltet den Tab-Modus komplett ein oder aus (schließt ggf. übrige Tabs)."""
+        enabled = bool(enabled)
+        if not enabled and len(getattr(self, "tabs", [])) > 1:
+            self._save_active_tab_state()
+            keep = self.active_tab
+            for idx in range(len(self.tabs) - 1, -1, -1):
+                if idx == keep:
+                    continue
+                if self.tabs[idx].dirty:
+                    self._load_tab_state(idx)
+                    if not self.confirm_discard():
+                        if "tabs_enabled" in getattr(self, "vars", {}):
+                            self.vars["tabs_enabled"].set(True)
+                        return False
+                self.tabs.pop(idx)
+                if idx < keep:
+                    keep -= 1
+            self.active_tab = min(keep, len(self.tabs) - 1)
+            self._load_tab_state(self.active_tab)
+        self.settings["tabs_enabled"] = enabled
+        if "tabs_enabled" in getattr(self, "vars", {}):
+            self.vars["tabs_enabled"].set(enabled)
+        save_settings(self.settings)
+        self.apply_tab_bar_visibility()
+        return True
+
+    def toggle_tabs_mode(self):
+        """Tab-Modus über das Ansicht-Menü umschalten."""
+        self.set_tabs_enabled(bool(self.vars["tabs_enabled"].get()))
+
     def apply_tab_bar_visibility(self):
         """Tab-Leiste zeigen oder komplett ausblenden (0 px Platzbedarf)."""
         if not hasattr(self, "tab_bar"):
             return
-        if self.settings.get("show_tabs", True):
+        if self.settings.get("tabs_enabled", True) and self.settings.get("show_tabs", True):
             if not self.tab_bar.winfo_manager():
                 self.tab_bar.pack(side="top", fill="x", before=self.editor)
             self.refresh_tab_bar()
@@ -237,7 +271,7 @@ class TabActions:
             if i > 0:
                 self._save_active_tab_state()
                 self.tabs.append(self._make_empty_tab())
-                self.active_tab = len(self.tabs) - 1
+                self._load_tab_state(len(self.tabs) - 1)
             if self.open_path(p, ask=False):
                 loaded_count += 1
         if not loaded_count:

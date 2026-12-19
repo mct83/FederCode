@@ -17,6 +17,7 @@ Benutzt von: v33_wiring.py, file_actions.py, tab_actions.py, settings_tab_v33.py
 import tkinter as tk
 from datetime import date
 
+from .window_utils import focus_after_map, style_toplevel
 from .i18n import N_, tr
 from .settings_tabs import style_btn
 
@@ -200,5 +201,5 @@ def open_template_dialog(app) -> tk.Toplevel:
 
     win.bind("<Return>", _do_insert)
     win.bind("<Escape>", lambda e: win.destroy())
-    lb.focus_set()
+    style_toplevel(win, app=app, focus_widget=lb)
     return win

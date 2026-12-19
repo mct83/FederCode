@@ -16,6 +16,7 @@ from tkinter import filedialog, messagebox, ttk
 from .i18n import tr
 from .settings import export_settings, import_settings
 from .settings_tabs import build_settings_tabs, configure_ttk_style, style_btn
+from .window_utils import style_toplevel
 
 
 def open_settings(app, initial_tab: int = 0) -> tk.Toplevel:
@@ -25,7 +26,8 @@ def open_settings(app, initial_tab: int = 0) -> tk.Toplevel:
     win.title(tr("Einstellungen"))
     win.configure(bg=c["panel_bg"])
     win.transient(app.root)
-    win.resizable(False, False)
+    win.resizable(True, True)
+    win.minsize(760, 560)
 
     prefix = configure_ttk_style(win, c)
     nb = ttk.Notebook(win, style=f"{prefix}.TNotebook")

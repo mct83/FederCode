@@ -44,6 +44,7 @@ class TestBasics(GuiTestCase):
             ask.assert_called_once()
 
     def test_drop_asks_before_replacing(self):
+        self.app.set_tabs_enabled(False)
         path = self.write("drop.txt", b"aus dem Explorer")
         self.text.insert("1.0", "ungespeichert")
         self.pump()

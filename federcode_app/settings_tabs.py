@@ -16,12 +16,19 @@ import tkinter as tk
 from tkinter import font as tkfont, ttk
 
 from .i18n import LANGUAGES, tr
-from .platform_keys import IS_MAC
-from .speech_actions import SPEECH_MODES
-from .spell_backend import SPELL_MODES
-from .themes import THEME_LABELS, THEME_ORDER, get_theme
+from .themes import ALL_THEME_LABELS, ALL_THEME_ORDER, get_theme
 
 PREVIEW_SAMPLE = 'def gruss(name): return f"Hallo {name}! äöüß 0123"'
+_MONO_FONTS_CACHE: list[str] | None = None
+
+
+def get_mono_fonts() -> list[str]:
+    """Liefert gecachte Monospace-Schriftarten (spart ~1 s beim wiederholten Öffnen)."""
+    global _MONO_FONTS_CACHE
+    if _MONO_FONTS_CACHE is None:
+        _MONO_FONTS_CACHE = sorted(f for f in set(tkfont.families())
+                                   if tkfont.Font(family=f, size=10).metrics("fixed"))
+    return list(_MONO_FONTS_CACHE)
 
 
 def configure_ttk_style(win, c: dict) -> str:
@@ -73,54 +80,6 @@ def _add_checks(frame, items, s, bool_vars, chk_kw, start_row=0):
             row=idx, column=0, columnspan=2, sticky="w", pady=2)
 
 
-def _add_speech_tab(app, t_sp, s, c, bool_vars, speech_vars, lbl_kw, chk_kw):
-    row = 0
-    if app.spell_available():
-        bv = bool_vars["spellcheck"] = tk.BooleanVar(value=bool(s["spellcheck"]))
-        tk.Checkbutton(t_sp, text=tr("Rechtschreibprüfung aktivieren"), variable=bv, **chk_kw).grid(
-            row=row, column=0, columnspan=2, sticky="w", pady=3)
-        row += 1
-        sp_labels = {k: tr(v) for k, v in SPELL_MODES.items()}
-        sp_rev = {v: k for k, v in sp_labels.items()}
-        v_sp = tk.StringVar(value=sp_labels.get(s["spell_lang"], sp_labels["de-DE"]))
-        speech_vars["spell_lang"] = (v_sp, sp_rev)
-        tk.Label(t_sp, text=tr("Rechtschreib-Sprache:"), **lbl_kw).grid(row=row, column=0, sticky="w", pady=4)
-        om = tk.OptionMenu(t_sp, v_sp, *sp_labels.values())
-        style_opt(om, c)
-        om.grid(row=row, column=1, sticky="ew", padx=(10, 0), pady=4)
-        row += 1
-    if app.speech_available():
-        sm_labels = {k: tr(v) for k, v in SPEECH_MODES.items()}
-        sm_rev = {v: k for k, v in sm_labels.items()}
-        v_sm = tk.StringVar(value=sm_labels.get(s["speech_mode"], sm_labels["win_h"]))
-        speech_vars["speech_mode"] = (v_sm, sm_rev)
-        tk.Label(t_sp, text=tr("Diktat-Methode:"), **lbl_kw).grid(row=row, column=0, sticky="w", pady=4)
-        om = tk.OptionMenu(t_sp, v_sm, *sm_labels.values())
-        style_opt(om, c)
-        om.grid(row=row, column=1, sticky="ew", padx=(10, 0), pady=4)
-        row += 1
-        dl_labels = {k: tr(SPELL_MODES[k]) for k in ("de-DE", "en-US")}
-        dl_rev = {v: k for k, v in dl_labels.items()}
-        v_dl = tk.StringVar(value=dl_labels.get(s["speech_lang"], dl_labels["de-DE"]))
-        speech_vars["speech_lang"] = (v_dl, dl_rev)
-        tk.Label(t_sp, text=tr("Diktat-Sprache:"), **lbl_kw).grid(row=row, column=0, sticky="w", pady=4)
-        om2 = tk.OptionMenu(t_sp, v_dl, *dl_labels.values())
-        style_opt(om2, c)
-        om2.grid(row=row, column=1, sticky="ew", padx=(10, 0), pady=4)
-    if not app.spell_available() and not app.speech_available():
-        hint = (tr("Rechtschreibprüfung und Diktat nutzen die Windows-Systemdienste.\n"
-                   "Auf macOS steht das eingebaute System-Diktat (Bearbeiten → Diktat starten) bereit.")
-                if IS_MAC else
-                tr("Rechtschreibprüfung und Diktat sind nur unter Windows verfügbar."))
-        tk.Label(t_sp, text=hint, justify="left", wraplength=380, **lbl_kw).grid(
-            row=0, column=0, columnspan=2, sticky="w", pady=6)
-        row = 1
-    else:
-        row += 1
-    from .settings_tab_v3 import add_dictation_polish_controls
-    add_dictation_polish_controls(t_sp, s, c, bool_vars, speech_vars, lbl_kw, chk_kw, row)
-
-
 def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
     """Füllt alle 5 Reiter und gibt collect_updates() -> dict zurück."""
     s = app.settings
@@ -140,12 +99,11 @@ def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
 
     # 1. Allgemein
     t_gen = make_tab(tr("Allgemein"))
-    theme_to_label = {k: tr(THEME_LABELS[k]) for k in THEME_ORDER}
+    theme_to_label = {k: tr(ALL_THEME_LABELS[k]) for k in ALL_THEME_ORDER}
     label_to_theme = {v: k for k, v in theme_to_label.items()}
     v_theme_lbl = tk.StringVar(value=theme_to_label.get(s["theme"], theme_to_label["dark"]))
     v_lang = tk.StringVar(value=s["language"])
-    mono = sorted(f for f in set(tkfont.families())
-                  if tkfont.Font(family=f, size=10).metrics("fixed"))
+    mono = get_mono_fonts()
     if s["font_family"] not in mono:
         mono.insert(0, s["font_family"])
     v_font = tk.StringVar(value=s["font_family"])
@@ -192,6 +150,9 @@ def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
     for var in (v_theme_lbl, v_font, v_size):
         var.trace_add("write", _update_preview)
     _update_preview()
+    _add_checks(t_gen, (
+        ("sync_windows_titlebar", tr("Windows-Titelleiste an Design anpassen")),
+    ), s, bool_vars, chk_kw, start_row=6)
     t_gen.columnconfigure(1, weight=1)
 
     # 2. Editor
@@ -211,27 +172,29 @@ def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
         ("show_trailing_ws", tr("Leerzeichen am Zeilenende zeigen")),
         ("completions", tr("Code-Vorschläge beim Tippen")),
         ("code_folding_enabled", tr("Code-Folding aktivieren (Python & JSON)")),
+        ("code_folding_arrows", tr("Code-Folding-Pfeile (▾/▸) im Zeilenrand anzeigen")),
     ), s, bool_vars, chk_kw, start_row=1)
 
     from .settings_tab_ai import add_ai_settings_tab
-    from .settings_tab_v3 import add_watch_backup_controls, add_web_plugins_tab
+    from .settings_tab_v3 import add_speech_tab, add_watch_backup_controls, add_web_plugins_tab
     from .settings_tab_v33 import add_template_controls
 
     # 3. Tabs & Dateien
     t_tf = make_tab(tr("Tabs & Dateien"))
     _add_checks(t_tf, (
+        ("tabs_enabled", tr("Tab-Modus aktivieren (Strg+N / Strg+O öffnen neue Tabs)")),
         ("show_tabs", tr("Tab-Leiste oben anzeigen")),
         ("restore_session", tr("Sitzung beim Start wiederherstellen")),
         ("make_backup", tr("Beim Speichern Sicherung „.bak“ anlegen")),
     ), s, bool_vars, chk_kw)
     v_nl = tk.StringVar(value=s["default_newline"])
     tk.Label(t_tf, text=tr("Zeilenende für neue Dateien:"), **lbl_kw).grid(
-        row=3, column=0, sticky="w", pady=(8, 4))
+        row=4, column=0, sticky="w", pady=(8, 4))
     om_nl = tk.OptionMenu(t_tf, v_nl, "CRLF", "LF", "CR")
     style_opt(om_nl, c)
-    om_nl.grid(row=3, column=1, sticky="w", padx=(10, 0), pady=(8, 4))
-    get_backup_interval = add_watch_backup_controls(t_tf, s, c, bool_vars, lbl_kw, chk_kw, 4)
-    get_default_tpl = add_template_controls(t_tf, s, c, bool_vars, lbl_kw, chk_kw, 7)
+    om_nl.grid(row=4, column=1, sticky="w", padx=(10, 0), pady=(8, 4))
+    get_backup_interval = add_watch_backup_controls(t_tf, s, c, bool_vars, lbl_kw, chk_kw, 5)
+    get_default_tpl = add_template_controls(t_tf, s, c, bool_vars, lbl_kw, chk_kw, 8)
 
     # 4. Vorschau & Vergleich
     t_pv = make_tab(tr("Vorschau & Vergleich"))
@@ -253,7 +216,7 @@ def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
 
     # 5. Sprache & Diktat
     t_sp = make_tab(tr("Sprache & Diktat"))
-    _add_speech_tab(app, t_sp, s, c, bool_vars, speech_vars, lbl_kw, chk_kw)
+    add_speech_tab(app, t_sp, s, c, bool_vars, speech_vars, lbl_kw, chk_kw)
 
     # 6. KI & MCP  +  7. Web & Plugins
     collect_ai = add_ai_settings_tab(app, nb, prefix, c, lbl_kw)

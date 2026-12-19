@@ -13,6 +13,8 @@ Schnittstelle:
 Benutzt von: settings_v3.py, settings.py, settings_tab_v33.py.
 """
 
+from .settings_v34 import V34_ALLOWED_ENUMS, V34_DEFAULT_SETTINGS
+
 TEMPLATE_CHOICES = ("none", "yaml", "html", "csv", "json", "markdown")
 OUTPUT_MODES = ("window", "clipboard", "replace", "insert")
 SECRET_KEYS = ("webhook_token", "webhook_listener_token")
@@ -32,10 +34,12 @@ V33_DEFAULT_SETTINGS = {
     "webhook_listener_token": "",
     # Externe Werkzeuge (external_tools.py)
     "external_tools": [],
+    **V34_DEFAULT_SETTINGS,
 }
 
 V33_ALLOWED_ENUMS = {
     "default_new_template": TEMPLATE_CHOICES,
+    **V34_ALLOWED_ENUMS,
 }
 
 V33_INT_RANGES = {

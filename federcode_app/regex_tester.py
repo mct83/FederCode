@@ -19,6 +19,7 @@ import re
 import tkinter as tk
 from tkinter import messagebox
 
+from .window_utils import focus_after_map, style_toplevel
 from .i18n import tr
 from .settings_tabs import style_btn
 
@@ -255,5 +256,5 @@ def open_regex_tester(app) -> tk.Toplevel:
 
     win.protocol("WM_DELETE_WINDOW", _close)
     win.bind("<Escape>", lambda e: _close())
-    e_pat.focus_set()
+    style_toplevel(win, app=app, focus_widget=e_pat)
     return win

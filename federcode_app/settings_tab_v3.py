@@ -20,9 +20,14 @@ from tkinter import filedialog, messagebox, ttk
 
 from .i18n import tr
 from .links import BROWSER_LABELS
+from .platform_keys import IS_MAC
+from .speech_actions import SPEECH_MODES
+from .spell_backend import SPELL_MODES
 from .plugin_manager import create_example_plugin, discover_plugins, plugins_dir
 from .settings_tabs import style_btn, style_opt, style_spin
 from .settings_v3 import BROWSER_ORDER, POLISH_MODE_ORDER
+from .tool_help_dialogs import open_plugin_help
+from .web_search import SEARCH_ENGINE_LABELS, SEARCH_ENGINE_ORDER
 
 _LEX_SOURCES = (("wikipedia", "Wikipedia"), ("wiktionary", "Wiktionary"))
 _LEX_LANGS = (("auto", "Automatisch (wie UI)"), ("de", "Deutsch (DE)"), ("en", "Englisch (EN)"))
@@ -131,10 +136,23 @@ def add_web_plugins_tab(app, nb, prefix: str, c: dict, bool_vars: dict, lbl_kw: 
     style_opt(om_ll, c)
     om_ll.grid(row=5, column=1, sticky="w", pady=3)
 
+    # Online-Suche (Rechtsklick -> Onlinesuche)
+    se_labels = {k: tr(SEARCH_ENGINE_LABELS[k]) for k in SEARCH_ENGINE_ORDER}
+    se_rev = {v: k for k, v in se_labels.items()}
+    v_se = tk.StringVar(value=se_labels.get(s.get("web_search_engine", "google"), se_labels["google"]))
+    tk.Label(tab, text=tr("Online-Suchmaschine:"), **lbl_kw).grid(row=6, column=0, sticky="w", pady=(8, 3))
+    om_se = tk.OptionMenu(tab, v_se, *se_labels.values())
+    style_opt(om_se, c)
+    om_se.grid(row=6, column=1, sticky="ew", pady=(8, 3))
+
+    v_se_url = tk.StringVar(value=s.get("web_search_custom_url", "https://www.google.com/search?q={query}"))
+    tk.Label(tab, text=tr("Such-URL-Vorlage ({query}):"), **lbl_kw).grid(row=7, column=0, sticky="w", pady=3)
+    tk.Entry(tab, textvariable=v_se_url, **ent_kw).grid(row=7, column=1, sticky="ew", pady=3)
+
     # Plug-ins
     bv_plg = bool_vars["plugins_enabled"] = tk.BooleanVar(value=bool(s.get("plugins_enabled", True)))
     tk.Checkbutton(tab, text=tr("Plug-ins aus Benutzerordner aktivieren"),
-                   variable=bv_plg, **chk_kw).grid(row=6, column=0, columnspan=2, sticky="w", pady=(8, 2))
+                   variable=bv_plg, **chk_kw).grid(row=8, column=0, columnspan=2, sticky="w", pady=(8, 2))
 
     v_plg_info = tk.StringVar()
 
@@ -177,9 +195,61 @@ def add_web_plugins_tab(app, nb, prefix: str, c: dict, bool_vars: dict, lbl_kw: 
             "custom_browser_path": v_bpath.get().strip(),
             "lexicon_source": src_rev.get(v_src.get(), "wikipedia"),
             "lexicon_lang": ll_rev.get(v_ll.get(), "auto"),
+            "web_search_engine": se_rev.get(v_se.get(), "google"),
+            "web_search_custom_url": v_se_url.get().strip() or "https://www.google.com/search?q={query}",
         }
 
     return collect
+
+
+def add_speech_tab(app, t_sp, s, c, bool_vars, speech_vars, lbl_kw, chk_kw):
+    row = 0
+    if app.spell_available():
+        bv = bool_vars["spellcheck"] = tk.BooleanVar(value=bool(s["spellcheck"]))
+        tk.Checkbutton(t_sp, text=tr("Rechtschreibprüfung aktivieren"), variable=bv, **chk_kw).grid(
+            row=row, column=0, columnspan=2, sticky="w", pady=3)
+        row += 1
+        sp_labels = {k: tr(v) for k, v in SPELL_MODES.items()}
+        sp_rev = {v: k for k, v in sp_labels.items()}
+        v_sp = tk.StringVar(value=sp_labels.get(s["spell_lang"], sp_labels["de-DE"]))
+        speech_vars["spell_lang"] = (v_sp, sp_rev)
+        tk.Label(t_sp, text=tr("Rechtschreib-Sprache:"), **lbl_kw).grid(row=row, column=0, sticky="w", pady=4)
+        om = tk.OptionMenu(t_sp, v_sp, *sp_labels.values())
+        style_opt(om, c)
+        om.grid(row=row, column=1, sticky="ew", padx=(10, 0), pady=4)
+        row += 1
+    if app.speech_available():
+        sm_labels = {k: tr(v) for k, v in SPEECH_MODES.items()}
+        sm_rev = {v: k for k, v in sm_labels.items()}
+        v_sm = tk.StringVar(value=sm_labels.get(s["speech_mode"], sm_labels["win_h"]))
+        speech_vars["speech_mode"] = (v_sm, sm_rev)
+        tk.Label(t_sp, text=tr("Diktat-Methode:"), **lbl_kw).grid(row=row, column=0, sticky="w", pady=4)
+        om = tk.OptionMenu(t_sp, v_sm, *sm_labels.values())
+        style_opt(om, c)
+        om.grid(row=row, column=1, sticky="ew", padx=(10, 0), pady=4)
+        row += 1
+        dl_labels = {k: tr(SPELL_MODES[k]) for k in ("de-DE", "en-US")}
+        dl_rev = {v: k for k, v in dl_labels.items()}
+        v_dl = tk.StringVar(value=dl_labels.get(s["speech_lang"], dl_labels["de-DE"]))
+        speech_vars["speech_lang"] = (v_dl, dl_rev)
+        tk.Label(t_sp, text=tr("Diktat-Sprache:"), **lbl_kw).grid(row=row, column=0, sticky="w", pady=4)
+        om2 = tk.OptionMenu(t_sp, v_dl, *dl_labels.values())
+        style_opt(om2, c)
+        om2.grid(row=row, column=1, sticky="ew", padx=(10, 0), pady=4)
+    if not app.spell_available() and not app.speech_available():
+        hint = (tr("Rechtschreibprüfung und Diktat nutzen die Windows-Systemdienste.\n"
+                   "Auf macOS steht das eingebaute System-Diktat (Bearbeiten → Diktat starten) bereit.")
+                if IS_MAC else
+                tr("Rechtschreibprüfung und Diktat sind nur unter Windows verfügbar."))
+        tk.Label(t_sp, text=hint, justify="left", wraplength=380, **lbl_kw).grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=6)
+        row = 1
+    else:
+        row += 1
+    from .settings_tab_v3 import add_dictation_polish_controls
+    add_dictation_polish_controls(t_sp, s, c, bool_vars, speech_vars, lbl_kw, chk_kw, row)
+
+
 
 
 def add_dictation_polish_controls(frame, s, c, bool_vars, speech_vars, lbl_kw, chk_kw, start_row: int):

@@ -1,17 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller-Bauplan für FederCode 3.3.0
+# PyInstaller-Bauplan für FederCode 3.4.0
 #
 # Aufruf (aus dem Projektordner, also eine Ebene über packaging\):
 #     pyinstaller --noconfirm --clean packaging\FederCode.spec
 # Ergebnis:
-#     ONEFILE = True  -> dist\FederCode-3.3.0.exe        (eine einzige Datei)
+#     ONEFILE = True  -> dist\FederCode-3.4.0.exe        (eine einzige Datei)
 #     ONEFILE = False -> dist\FederCode\FederCode.exe    (Ordner, startet schneller)
 # Für das MSI (packaging\FederCode.wxs) wird die Ein-Datei-Variante benutzt.
 
 import os
 
 ONEFILE = True
-VERSION = "3.3.0"
+VERSION = "3.4.0"
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))   # Projektordner
 ICON = os.path.join(ROOT, "icon.ico")

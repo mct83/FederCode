@@ -16,6 +16,7 @@ Benutzt von: editor_widget.py, app.py, findbar.py, statusbar.py, diff_window.py,
 
 from .i18n import N_
 from .themes_extra import EXTRA_THEMES
+from .windows_theme import SYSTEM_THEME_ID, SYSTEM_THEME_LABEL, resolve_theme_name
 
 # Reihenfolge = Tk-Priorität (spätere Tags liegen oben). Weil highlight.py
 # Token nicht überlappend vergibt, spielt die Reihenfolge kaum eine Rolle.
@@ -35,6 +36,9 @@ THEME_LABELS = {
     "sepia": N_("Sepia (Warm)"),
     "high_contrast": N_("Hoher Kontrast"),
 }
+
+ALL_THEME_ORDER = (*THEME_ORDER, SYSTEM_THEME_ID)
+ALL_THEME_LABELS = {**THEME_LABELS, SYSTEM_THEME_ID: SYSTEM_THEME_LABEL}
 
 DARK_THEMES = frozenset({"dark", "nord", "high_contrast"})
 
@@ -91,9 +95,11 @@ THEMES = {
 
 
 def is_dark_theme(name: str) -> bool:
-    """True für dunkle Themes (z. B. für Markdown-Vorschau und Unterstreichungsfarben)."""
-    return name in DARK_THEMES if name in THEMES else True
+    """True für dunkle Themes (inkl. 'system'-Auflösung)."""
+    resolved = resolve_theme_name(name)
+    return resolved in DARK_THEMES if resolved in THEMES else True
 
 
 def get_theme(name: str) -> dict:
-    return THEMES.get(name, THEMES["dark"])
+    resolved = resolve_theme_name(name)
+    return THEMES.get(resolved, THEMES["dark"])

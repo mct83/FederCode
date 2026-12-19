@@ -106,14 +106,18 @@ class TestMore(GuiTestCase):
         self.assertEqual(self.content(), "a\nb")
 
     def test_settings_dialog(self):
-        def press_ok():
-            for w in self.root.winfo_children():
-                if isinstance(w, tk.Toplevel) and w.winfo_ismapped():
-                    w.focus_force()
-                    w.event_generate("<Return>")
-        self.root.after(300, press_ok)
-        self.app.open_settings()
-        self.pump(600)
+        win = self.app.open_settings()
+        for _ in range(40):
+            self.pump(25)
+            if win.winfo_exists() and win.winfo_ismapped():
+                break
+        if win.winfo_exists():
+            win.focus_force()
+            win.event_generate("<Return>")
+        for _ in range(40):
+            self.pump(25)
+            if not win.winfo_exists():
+                break
         # Kein offenes Dialog-Fenster mehr übrig (das immer vorhandene, versteckte
         # Vorschlags-Fenster der Auto-Vervollständigung zählt nicht mit)
         self.assertFalse([w for w in self.root.winfo_children()

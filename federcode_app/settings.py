@@ -30,6 +30,7 @@ from .settings_v3 import (
     merge_imported_profiles, sanitize_for_export, validate_v3_value,
 )
 from .themes import THEMES
+from .windows_theme import SYSTEM_THEME_ID
 
 DEFAULT_SETTINGS = {
     "theme": "dark",
@@ -109,7 +110,7 @@ def _validate_value(key: str, value):
     if value is None or type(value) is not type(default):
         return False, None
     if key == "theme":
-        return (value in THEMES), value
+        return (value in THEMES or value == SYSTEM_THEME_ID), value
     if key in _ALLOWED_ENUMS:
         return (value in _ALLOWED_ENUMS[key]), value
     if key in _INT_RANGES:
