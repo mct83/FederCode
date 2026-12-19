@@ -23,6 +23,7 @@ import urllib.parse
 import urllib.request
 from tkinter import messagebox
 
+from .window_utils import focus_after_map, style_toplevel
 from .i18n import get_language, tr
 from .links import open_url_in_browser
 from .settings_tabs import style_btn
@@ -185,7 +186,7 @@ def _show_lexicon_dialog(app, entry: dict) -> tk.Toplevel:
         b.pack(side="right" if right else "left", padx=4)
 
     win.bind("<Escape>", lambda e: win.destroy())
-    win.focus_set()
+    style_toplevel(win, app=app, focus_widget=win)
     return win
 
 

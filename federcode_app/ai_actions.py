@@ -3,8 +3,8 @@
 ai_actions.py – KI-Aktionen im Editor (Zusammenfassen, Umformulieren, Übersetzen, Code prüfen …).
 
 Zweck:     Führt KI-Prompts asynchron im Hintergrund-Thread aus (UI bleibt flüssig)
-           und zeigt das Ergebnis in einem themegestylten Vorschau-Dialog mit
-           Übernehmen / Einfügen / Kopieren / Schließen (1-Schritt-Undo, Schreibschutz).
+           und zeigt das Ergebnis in einem großen, zentrierten Vorschau-Dialog mit
+           Übernehmen / Einfügen / Kopieren / Weiter im KI-Chat / Immer im Vordergrund.
 Schnittstelle:
     AI_PRESETS                      – (key, label_key, instruction_template)
     build_action_prompt(action, text, extra="") -> str
@@ -20,7 +20,9 @@ from tkinter import messagebox, simpledialog
 from .ai_client import AIError, run_ai_prompt
 from .ai_providers import PROVIDER_LABELS, get_profile
 from .i18n import N_, tr
+from .settings import save_settings
 from .settings_tabs import style_btn
+from .window_utils import style_toplevel
 
 AI_PRESETS = (
     ("summarize", N_("Zusammenfassen"),
@@ -62,14 +64,15 @@ def _target_text(app) -> tuple[str, bool]:
     return app.text.get("1.0", "end-1c"), False
 
 
-def _show_result_dialog(app, title: str, result_text: str, is_selection: bool) -> tk.Toplevel:
+def _show_result_dialog(app, title: str, result_text: str, is_selection: bool,
+                        user_prompt: str = "") -> tk.Toplevel:
     c = app.c
     win = tk.Toplevel(app.root)
     win.title(title)
     win.configure(bg=c["panel_bg"])
     win.transient(app.root)
-    win.geometry("680x440")
-    win.minsize(420, 260)
+    win.resizable(True, True)
+    win.minsize(640, 440)
 
     frame = tk.Frame(win, bg=c["panel_bg"], padx=10, pady=10)
     frame.pack(fill="both", expand=True)
@@ -112,12 +115,21 @@ def _show_result_dialog(app, title: str, result_text: str, is_selection: bool) -
         app.root.clipboard_append(result_text)
         app.statusbar.show_message(tr("KI-Antwort in die Zwischenablage kopiert."))
 
-    bar = tk.Frame(win, bg=c["panel_bg"], padx=10, pady=8)
+    def _continue_in_chat():
+        initial = []
+        if user_prompt:
+            initial.append({"role": "user", "content": user_prompt})
+        initial.append({"role": "assistant", "content": result_text})
+        win.destroy()
+        app.open_ai_chat(initial_messages=initial)
+
+    bar = tk.Frame(win, bg=c["panel_bg"], padx=10, pady=6)
     bar.pack(fill="x")
     lbl_rep = tr("Auswahl ersetzen") if is_selection else tr("Dokument ersetzen")
     for text, cmd, disabled in (
         (lbl_rep, _replace, app.read_only),
         (tr("Am Cursor einfügen"), _insert, app.read_only),
+        (tr("Im KI-Chat weiterführen"), _continue_in_chat, False),
         (tr("Kopieren"), _copy, False),
         (tr("Schließen"), win.destroy, False),
     ):
@@ -125,8 +137,32 @@ def _show_result_dialog(app, title: str, result_text: str, is_selection: bool) -
         style_btn(b, c)
         b.pack(side="right" if cmd is win.destroy else "left", padx=4)
 
+    foot = tk.Frame(win, bg=c["panel_bg"], padx=10, pady=6)
+    foot.pack(fill="x")
+    v_top = tk.BooleanVar(value=bool(app.settings.get("ai_window_topmost", False)))
+
+    def _toggle_topmost():
+        val = bool(v_top.get())
+        app.settings["ai_window_topmost"] = val
+        save_settings(app.settings)
+        try:
+            win.attributes("-topmost", val)
+        except tk.TclError:
+            pass
+
+    tk.Checkbutton(
+        foot, text=tr("Immer im Vordergrund"), variable=v_top, command=_toggle_topmost,
+        bg=c["panel_bg"], fg=c["panel_fg"], selectcolor=c["bg"],
+        activebackground=c["panel_bg"], activeforeground=c["fg"], highlightthickness=0,
+    ).pack(side="left")
+    if v_top.get():
+        try:
+            win.attributes("-topmost", True)
+        except tk.TclError:
+            pass
+
     win.bind("<Escape>", lambda e: win.destroy())
-    win.focus_set()
+    style_toplevel(win, app=app, width=780, height=580, focus_widget=box)
     return win
 
 
@@ -158,7 +194,8 @@ def run_ai_action(app, action_key: str, custom_prompt: str = "", opener=None):
                 messagebox.showerror(tr("KI-Assistent"), err, parent=app.root)
             else:
                 app.statusbar.show_message(tr("KI-Antwort erhalten ({prov}).", prov=prov_name))
-                _show_result_dialog(app, f"{tr('KI-Assistent')} – {act_name} ({prov_name})", reply, is_sel)
+                _show_result_dialog(app, f"{tr('KI-Assistent')} – {act_name} ({prov_name})",
+                                    reply, is_sel, user_prompt=prompt)
 
         try:
             app.root.after(0, _done)

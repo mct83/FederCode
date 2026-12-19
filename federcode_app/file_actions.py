@@ -40,7 +40,13 @@ READ_ONLY_BYTES = 20 * 1024 * 1024  # ab 20 MB nur lesend öffnen (umschaltbar)
 
 class FileActions:
     # ------------------------------------------------------------- Öffnen
+    def _is_empty_unnamed_tab(self) -> bool:
+        return self.path is None and not self.dirty and self.text.get("1.0", "end-1c") == ""
+
     def new_file(self):
+        if self.settings.get("tabs_enabled", True) and getattr(self, "tabs", None):
+            self.new_tab()
+            return
         if not self.confirm_discard():
             return
         self._set_content("")
@@ -57,8 +63,9 @@ class FileActions:
             self.maybe_apply_template_v33()
 
     def open_file(self):
-        if not self.confirm_discard():
-            return
+        if not self.settings.get("tabs_enabled", True):
+            if not self.confirm_discard():
+                return
         folder = os.path.dirname(self.path) if self.path else None
         path = filedialog.askopenfilename(title=tr("Datei öffnen"), filetypes=filetypes(),
                                           initialdir=folder)
@@ -66,24 +73,43 @@ class FileActions:
             self.open_path(path, ask=False)
 
     def open_path(self, path: str, ask: bool = True, encoding: str | None = None) -> bool:
-        """Datei laden. ask=True: vorher nach ungespeicherten Änderungen fragen."""
+        """Datei laden. Im Tab-Modus wird ein neuer Tab angelegt (statt den aktuellen zu ersetzen)."""
+        created_tab = False
+        prev_tab = getattr(self, "active_tab", 0)
         if encoding is None:
             existing = self.find_tab_by_path(path)
             if existing is not None and existing != self.active_tab:
                 self.switch_tab(existing)
                 return True
+            if (existing is None
+                    and self.settings.get("tabs_enabled", True)
+                    and getattr(self, "tabs", None)
+                    and not self._is_empty_unnamed_tab()):
+                self._save_active_tab_state()
+                self.tabs.append(self._make_empty_tab())
+                self.active_tab = len(self.tabs) - 1
+                created_tab = True
+                ask = False
         if ask and not self.confirm_discard():
             return False
         try:
             size = os.path.getsize(path)
             loaded = file_io.load_file(path, encoding, self.settings["default_newline"])
         except OSError as e:
+            if created_tab:
+                self.tabs.pop()
+                self.active_tab = prev_tab
+                self.refresh_tab_bar()
             messagebox.showerror(tr("Fehler"),
                                  tr("Datei konnte nicht geöffnet werden:\n{err}", err=e))
             return False
         if loaded.had_nul and not messagebox.askyesno(
                 tr("Binärdatei?"), tr("Die Datei enthält NUL-Zeichen und ist vermutlich keine "
                                       "Textdatei. Trotzdem öffnen?")):
+            if created_tab:
+                self.tabs.pop()
+                self.active_tab = prev_tab
+                self.refresh_tab_bar()
             return False
         self._set_content(loaded.text)
         self.path = path

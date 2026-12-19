@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
 """
-ai_client.py – Stdlib-only HTTP-Client für OpenAI-kompatible, Anthropic- & Gemini-APIs (3.0.0).
+ai_client.py – Stdlib-only HTTP-Client für OpenAI-kompatible, Anthropic- & Gemini-APIs (3.4.0).
 
-Zweck:     Sendet Prompts an den gewählten KI-Provider ohne externe Pakete
-           (nur urllib.request + json) und liefert saubere Fehlermeldungen.
+Zweck:     Sendet Einzel-Prompts und Multi-Turn-Chat-Verläufe an den gewählten KI-Provider
+           ohne externe Pakete (nur urllib.request + json) und liefert saubere Fehlermeldungen.
 Schnittstelle:
-    AIError                        – strukturierter Fehler mit lesbarer Meldung
+    AIError                                     – strukturierter Fehler mit lesbarer Meldung
     build_request(profile, prompt) -> (url, headers, body_dict)
+    build_chat_request(profile, messages, system_prompt=None) -> (url, headers, body_dict)
     parse_response(protocol, data) -> str
     run_ai_prompt(profile, prompt, opener=None) -> str
+    run_ai_chat(profile, messages, system_prompt=None, opener=None) -> str
     test_connection(profile, opener=None) -> (bool, str)
-Benutzt von: ai_actions.py, settings_tab_ai.py, tests/test_ai_providers.py.
+Benutzt von: ai_actions.py, ai_chat.py, settings_tab_ai.py, tests/test_ai_providers.py.
 """
 
 import json
@@ -32,13 +34,17 @@ def _is_local_url(url: str) -> bool:
     return host in ("localhost", "127.0.0.1", "::1", "0.0.0.0") or host.endswith(".local")
 
 
-def build_request(profile: dict, user_prompt: str) -> tuple[str, dict, dict]:
-    """Baut (url, headers, json_payload) passend zum gewählten Protokoll."""
+def build_chat_request(profile: dict, messages: list[dict],
+                       system_prompt: str | None = None) -> tuple[str, dict, dict]:
+    """Baut (url, headers, json_payload) für einen Multi-Turn-Chat-Verlauf."""
     protocol = profile.get("protocol", "openai_compat")
     url = (profile.get("url") or "").strip()
     model = (profile.get("model") or "").strip()
     api_key = (profile.get("api_key") or "").strip()
-    system_prompt = (profile.get("system_prompt") or "").strip()
+    sys_prompt = (
+        profile.get("system_prompt") if system_prompt is None else system_prompt
+    )
+    sys_prompt = (sys_prompt or "").strip()
 
     if not url or not url.startswith(("http://", "https://")):
         raise AIError(tr("Ungültige Endpunkt-URL: Bitte mit http:// oder https:// angeben."))
@@ -47,40 +53,53 @@ def build_request(profile: dict, user_prompt: str) -> tuple[str, dict, dict]:
     if not api_key and not _is_local_url(url):
         raise AIError(tr("Für diesen Cloud-Anbieter fehlt der API-Key in den Einstellungen."))
 
-    headers = {"Content-Type": "application/json", "User-Agent": "FederCode/3.0.0"}
+    cleaned = [
+        {"role": ("assistant" if m.get("role") == "assistant" else "user"),
+         "content": str(m.get("content", ""))}
+        for m in (messages or [])
+        if str(m.get("content", "")).strip()
+    ]
+    if not cleaned:
+        raise AIError(tr("Keine Nachricht zum Senden vorhanden."))
+
+    headers = {"Content-Type": "application/json", "User-Agent": "FederCode/3.4.0"}
 
     if protocol == "anthropic":
         headers["x-api-key"] = api_key
         headers["anthropic-version"] = "2023-06-01"
-        body = {
-            "model": model,
-            "max_tokens": 2048,
-            "messages": [{"role": "user", "content": user_prompt}],
-        }
-        if system_prompt:
-            body["system"] = system_prompt
+        body = {"model": model, "max_tokens": 2048, "messages": cleaned}
+        if sys_prompt:
+            body["system"] = sys_prompt
         return url, headers, body
 
     if protocol == "gemini":
         final_url = url.replace("{model}", urllib.parse.quote(model, safe=""))
         if api_key:
             headers["x-goog-api-key"] = api_key
-        body = {
-            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        }
-        if system_prompt:
-            body["system_instruction"] = {"parts": [{"text": system_prompt}]}
+        contents = [
+            {"role": ("model" if m["role"] == "assistant" else "user"),
+             "parts": [{"text": m["content"]}]}
+            for m in cleaned
+        ]
+        body = {"contents": contents}
+        if sys_prompt:
+            body["system_instruction"] = {"parts": [{"text": sys_prompt}]}
         return final_url, headers, body
 
     # Standard: openai_compat (Strata, LM Studio, Hermes, Grok, OpenAI, Ollama, Custom)
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
-    messages = []
-    if system_prompt:
-        messages.append({"role": "system", "content": system_prompt})
-    messages.append({"role": "user", "content": user_prompt})
-    body = {"model": model, "messages": messages, "temperature": 0.3}
+    full_msgs = []
+    if sys_prompt:
+        full_msgs.append({"role": "system", "content": sys_prompt})
+    full_msgs.extend(cleaned)
+    body = {"model": model, "messages": full_msgs, "temperature": 0.3}
     return url, headers, body
+
+
+def build_request(profile: dict, user_prompt: str) -> tuple[str, dict, dict]:
+    """Baut (url, headers, json_payload) für einen einzelnen Benutzer-Prompt."""
+    return build_chat_request(profile, [{"role": "user", "content": user_prompt}])
 
 
 def parse_response(protocol: str, data: dict) -> str:
@@ -136,9 +155,7 @@ def _extract_http_error(err: urllib.error.HTTPError) -> str:
     return tr("HTTP-Fehler {code}: {reason}", code=err.code, reason=err.reason)
 
 
-def run_ai_prompt(profile: dict, user_prompt: str, opener=None) -> str:
-    """Führt eine KI-Anfrage aus und gibt den Antworttext zurück (wirft AIError)."""
-    url, headers, body = build_request(profile, user_prompt)
+def _send_json_request(url: str, headers: dict, body: dict, profile: dict, opener=None) -> str:
     payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
     timeout = max(5, min(300, int(profile.get("timeout", 45))))
@@ -156,6 +173,19 @@ def run_ai_prompt(profile: dict, user_prompt: str, opener=None) -> str:
     except ValueError as err:
         raise AIError(tr("Antwort der KI ist kein gültiges JSON.")) from err
     return parse_response(profile.get("protocol", "openai_compat"), data)
+
+
+def run_ai_prompt(profile: dict, user_prompt: str, opener=None) -> str:
+    """Führt eine einzelne KI-Anfrage aus und gibt den Antworttext zurück (wirft AIError)."""
+    url, headers, body = build_request(profile, user_prompt)
+    return _send_json_request(url, headers, body, profile, opener=opener)
+
+
+def run_ai_chat(profile: dict, messages: list[dict], system_prompt: str | None = None,
+                opener=None) -> str:
+    """Führt eine Multi-Turn-Chat-Anfrage aus und gibt die Antwort zurück (wirft AIError)."""
+    url, headers, body = build_chat_request(profile, messages, system_prompt=system_prompt)
+    return _send_json_request(url, headers, body, profile, opener=opener)
 
 
 def test_connection(profile: dict, opener=None) -> tuple[bool, str]:

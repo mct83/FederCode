@@ -18,6 +18,8 @@ from .i18n import tr
 from .settings import save_settings
 from .settings_tabs import style_btn, style_opt
 from .settings_v33 import OUTPUT_MODES, validate_external_tools
+from .tool_help_dialogs import open_external_tools_help
+from .window_utils import style_toplevel
 
 
 def open_external_tools_dialog(app) -> tk.Toplevel:
@@ -29,8 +31,8 @@ def open_external_tools_dialog(app) -> tk.Toplevel:
     win.title(tr("Externe Werkzeuge verwalten"))
     win.configure(bg=c["panel_bg"])
     win.transient(app.root)
-    win.geometry("680x440")
-    win.minsize(560, 380)
+    win.resizable(True, True)
+    win.minsize(640, 440)
 
     lbl_kw = {"bg": c["panel_bg"], "fg": c["panel_fg"]}
     ent_kw = {
@@ -76,8 +78,11 @@ def open_external_tools_dialog(app) -> tk.Toplevel:
     style_opt(om, c)
     om.grid(row=5, column=1, sticky="ew", padx=(8, 0), pady=4)
 
-    hint = tr("Platzhalter: {file}, {dir}, {filename}, {stem}, {line}, {selection}")
-    tk.Label(form, text=hint, anchor="w", wraplength=380, justify="left", **lbl_kw).grid(
+    hint = tr(
+        "Platzhalter: {file}, {dir}, {filename}, {stem}, {line}, {selection}\n"
+        "Tipp: Ohne shell=True (30 s Timeout). Klicke auf „Hilfe & Beispiele“ für fertige Befehle."
+    )
+    tk.Label(form, text=hint, anchor="w", wraplength=480, justify="left", **lbl_kw).grid(
         row=6, column=0, columnspan=2, sticky="w", pady=(8, 4))
     form.columnconfigure(1, weight=1)
 
@@ -171,6 +176,7 @@ def open_external_tools_dialog(app) -> tk.Toplevel:
         (tr("Speichern"), _save_item),
         (tr("Löschen"), _delete_item),
         (tr("Jetzt ausführen"), _run_now),
+        (tr("Hilfe & Beispiele"), lambda: open_external_tools_help(win, c, app=app)),
     ):
         b = tk.Button(bar, text=txt, command=fn)
         style_btn(b, c)
@@ -180,4 +186,5 @@ def open_external_tools_dialog(app) -> tk.Toplevel:
     b_cl.pack(side="right")
 
     win.bind("<Escape>", lambda e: win.destroy())
+    style_toplevel(win, app=app, width=780, height=520, focus_widget=lb)
     return win

@@ -26,6 +26,7 @@ from .help_de import HELP as HELP_DE
 from .help_en import HELP as HELP_EN
 from .i18n import get_language, tr
 from .platform_keys import IS_MAC, mac_symbols
+from .window_utils import style_toplevel
 
 
 def help_sections(lang: str, mac: bool = IS_MAC):
@@ -62,8 +63,8 @@ class InfoWindow(tk.Toplevel):
         self.matches, self.current = [], -1
         c = app.c
         self.title(title)
-        self.geometry("980x640")
-        self.minsize(560, 360)
+        self.resizable(True, True)
+        self.minsize(760, 520)
         self.configure(bg=c["bg"])
         self._build(c)
         self._fill()
@@ -75,7 +76,7 @@ class InfoWindow(tk.Toplevel):
         self.bind("<F3>", lambda e: self.next_match())
         self.bind("<Shift-F3>", lambda e: self.next_match(True))
         self.listbox.selection_set(0)
-        self.entry.focus_set()
+        style_toplevel(self, app=app, width=980, height=720, focus_widget=self.entry)
 
     # ------------------------------------------------------------ Aufbau
     def _build(self, c):

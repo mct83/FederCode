@@ -15,6 +15,7 @@ Benutzt von: v3_wiring.py, menus_v3.py, command_palette.py.
 
 import tkinter as tk
 
+from .window_utils import focus_after_map, style_toplevel
 from .i18n import N_, tr
 from .settings import save_settings
 from .settings_tabs import style_btn
@@ -227,5 +228,5 @@ def open_emoji_picker(app) -> tk.Toplevel:
     _rebuild_recent()
     _rebuild_grid()
     win.bind("<Escape>", lambda e: win.destroy())
-    ent.focus_set()
+    style_toplevel(win, app=app, focus_widget=ent)
     return win

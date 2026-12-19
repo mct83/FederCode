@@ -227,7 +227,7 @@ class FederCodeApp(V3Actions, TabActions, FormatActions, BookmarkActions,
         self.apply_all_settings()
 
     def set_theme(self, name: str):
-        if name in THEMES:
+        if name in THEMES or name == "system":
             self.settings["theme"] = name
             self.apply_all_settings()
 

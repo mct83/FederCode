@@ -22,6 +22,7 @@ from tkinter import messagebox
 
 from .ai_client import AIError, run_ai_prompt
 from .ai_providers import PROVIDER_LABELS, get_profile
+from .window_utils import focus_after_map, style_toplevel
 from .i18n import N_, get_language, tr
 from .settings_tabs import style_btn
 from .settings_v3 import POLISH_MODE_ORDER
@@ -165,7 +166,7 @@ def show_polish_result_dialog(app, title: str, result_text: str, source: str) ->
         b.pack(side="right" if cmd is win.destroy else "left", padx=4)
 
     win.bind("<Escape>", lambda e: win.destroy())
-    win.focus_set()
+    style_toplevel(win, app=app, focus_widget=win)
     return win
 
 

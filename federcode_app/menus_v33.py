@@ -122,6 +122,7 @@ def bind_v33_shortcuts(app):
     """Bindet alle konfliktfreien 3.3.0-Tastenkürzel (keine QWERTZ-AltGr-Kollision!)."""
     r = app.root
     keys = {
+        "<Control-Alt-c>": app.open_ai_chat,
         "<Control-Alt-n>": app.open_template_dialog,
         "<Control-Alt-f>": app.toggle_code_fold,
         "<Control-Alt-Shift-F>": app.unfold_all_code,
@@ -136,6 +137,8 @@ def v33_palette_commands(app) -> list[tuple[str, str, str, object]]:
     """Liefert alle 3.3.0-Befehle (inkl. konfigurierter externer Werkzeuge) für Strg+K."""
     ext = tr("Extras")
     cmds = [
+        (tr("KI-Assistent"), tr("KI-Chat öffnen …"), "Strg+Alt+C", app.open_ai_chat),
+        (ext, tr("Onlinesuche"), "", app.search_selection_online),
         (ext, tr("Offene Tabs vergleichen …"), "", app.compare_open_tabs),
         (ext, tr("Mit Zwischenablage vergleichen"), "", app.compare_with_clipboard),
         (ext, tr("CSV-/Tabellen-Helfer …"), "", app.open_csv_helper),

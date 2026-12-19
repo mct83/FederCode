@@ -21,6 +21,7 @@ from .ai_actions import AI_PRESETS
 from . import menus_v33
 from .i18n import tr
 from .links import url_at_index
+from .web_search import search_engine_short_name
 from .platform_keys import IS_MAC
 from .platform_keys import accel as accel_text
 from .platform_keys import key_seq
@@ -43,6 +44,11 @@ def add_edit_v3_items(app, edit_menu: tk.Menu):
 
 
 def add_view_v3_items(app, view_menu: tk.Menu):
+    view_menu.add_checkbutton(
+        label=tr("Tab-Modus aktivieren"),
+        variable=app.vars["tabs_enabled"],
+        command=app.toggle_tabs_mode,
+    )
     view_menu.add_separator()
     _cmd(view_menu, tr("Befehlspalette …"), app.open_command_palette, "Strg+K")
 
@@ -53,11 +59,13 @@ def add_extras_v3_items(app, extras_menu: tk.Menu):
     for key, label_key, _tmpl in AI_PRESETS:
         _cmd(ai_menu, tr(label_key), lambda k=key: app.run_ai_preset(k))
     ai_menu.add_separator()
+    _cmd(ai_menu, tr("KI-Chat öffnen …"), app.open_ai_chat, "Strg+Alt+C")
     _cmd(ai_menu, tr("Diktat verfeinern …"), app.open_dictation_polish, "Strg+Umschalt+D")
     _cmd(ai_menu, tr("Freier Prompt …"), app.open_ai_prompt, "Strg+Alt+I")
     _cmd(ai_menu, tr("KI & MCP einrichten …"), lambda: app.open_settings(initial_tab=5))
     extras_menu.add_cascade(label=tr("KI-Assistent"), menu=ai_menu)
 
+    _cmd(extras_menu, tr("Onlinesuche"), app.search_selection_online)
     _cmd(extras_menu, tr("Im Lexikon nachschlagen"), app.lookup_lexicon, "Strg+Alt+L")
 
     snip_menu = tk.Menu(extras_menu, tearoff=0)
@@ -125,12 +133,18 @@ def add_v3_context_items(app, menu: tk.Menu, index: str, has_sel: bool):
                 command=lambda u=url: app.open_web_url(u),
             )
     menu.add_separator()
+    eng_name = search_engine_short_name(app.settings.get("web_search_engine", "google"))
+    menu.add_command(
+        label=tr("Onlinesuche ({engine})", engine=eng_name),
+        command=app.search_selection_online,
+    )
     if app.settings.get("lexicon_enabled", True):
         menu.add_command(label=tr("Im Lexikon nachschlagen"), command=app.lookup_lexicon)
     ai_sub = tk.Menu(menu, tearoff=0)
     for key, label_key, _tmpl in AI_PRESETS:
         ai_sub.add_command(label=tr(label_key), command=lambda k=key: app.run_ai_preset(k))
     ai_sub.add_separator()
+    ai_sub.add_command(label=tr("KI-Chat öffnen …"), command=app.open_ai_chat)
     ai_sub.add_command(label=tr("Diktat verfeinern …"), command=app.open_dictation_polish)
     ai_sub.add_command(label=tr("Freier Prompt …"), command=app.open_ai_prompt)
     menu.add_cascade(label=tr("KI-Assistent"), menu=ai_sub)

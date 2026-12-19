@@ -19,6 +19,42 @@ Neue Version: Eintrag GANZ OBEN einfügen (zusammen mit CHANGELOG.md).
 KIND_TITLES = {"neu": ("Neu", "New"), "fix": ("Behoben", "Fixed"), "chg": ("Geändert", "Changed")}
 
 ENTRIES = [
+    ("3.4.0", "19.12.2026", [
+        ("neu", "Interaktiver KI-Chat (Strg+Alt+C): Multi-Turn-Gesprächsverlauf, optionaler Editor-Kontext, "
+                "direkte Übernahme ins Hauptfenster (Gesamttext/Markierung ersetzen, am Cursor einfügen, "
+                "als Diff vergleichen) sowie Checkbox „Immer im Vordergrund“ (-topmost) in KI-Chat & KI-Antwort.",
+         "Interactive AI Chat (Ctrl+Alt+C): multi-turn conversation history, optional editor context, "
+         "direct apply to main editor (replace all/selection, insert at cursor, compare as diff) "
+         "and “Always on top” (-topmost) toggle in AI Chat & AI Result windows."),
+        ("neu", "Echter Tab-Modus (Ansicht → Tab-Modus aktivieren / Einstellungen → Tabs & Dateien): "
+                "Strg+N und Strg+O öffnen echte neue Tabs statt den aktuellen Tab zu ersetzen; "
+                "bei Bedarf komplett abschaltbar für reinen Einzelfenster-Modus.",
+         "True Tab Mode (View → Enable tab mode / Settings → Tabs & Files): Ctrl+N and Ctrl+O open "
+         "real new tabs instead of overwriting the active tab; can be turned off completely for pure "
+         "single-window mode."),
+        ("neu", "Klickbare Code-Folding-Pfeile (▾/▸) direkt im Zeilennummern-Rand bei Python & JSON "
+                "(Einzelklick faltet/entfaltet, separat abschaltbar unter Einstellungen → Editor).",
+         "Clickable code-folding arrows (▾/▸) right in the gutter for Python & JSON "
+         "(single click toggles block, independently toggleable under Settings → Editor)."),
+        ("neu", "Windows-System-Design („Windows-System (Auto)“) mit automatischer Hell/Dunkel-Erkennung "
+                "und nativer Windows-10/11-Titelleiste (DWMWA_USE_IMMERSIVE_DARK_MODE).",
+         "Windows System theme (“Windows System (Auto)”) with automatic OS light/dark detection "
+         "and native Windows 10/11 titlebar theming (DWMWA_USE_IMMERSIVE_DARK_MODE)."),
+        ("neu", "Rechtsklick → Onlinesuche für markierten Text (Suchmaschine einstellbar unter "
+                "Einstellungen → Web & Plugins, Standard Google) sowie ausführliche Hilfe-Fenster "
+                "direkt bei Plug-ins und Externen Werkzeugen.",
+         "Right-click → Online search for selected text (configurable search engine under "
+         "Settings → Web & Plug-ins, default Google) plus detailed Help & Examples dialogs "
+         "right inside Plug-ins and External Tools."),
+        ("chg", "Größere, mittig zentrierte und frei vergrößerbare Fenster für Einstellungen (860×680), "
+                "Hilfe (980×720), MCP-Konfiguration (840×620) und KI-Fenster (820×640) plus Font-Cache.",
+         "Larger, centered, resizable dialogs for Settings (860×680), Help (980×720), "
+         "MCP Configuration (840×620) and AI windows (820×640) plus monospace font caching."),
+        ("fix", "Windows-Fixes: Anführungszeichen-Bereinigung bei Externen Werkzeugen (shlex posix=False), "
+                "zuverlässiger Fokus nach Dialog-Mapping (<Escape> unter Windows) und robustere Windows-Tests.",
+         "Windows fixes: strip outer quotes in External Tools (shlex posix=False), reliable focus "
+         "after dialog mapping (<Escape> on Windows) and more robust Windows test helpers."),
+    ]),
     ("3.3.0", "19.12.2026", [
         ("neu", "CSV-/Tabellen-Helfer (Extras → CSV-/Tabellen-Helfer …): Auto-Trennzeichen (, ; Tab), "
                 "Markdown-Tabellen-Formatierung, Spalten-Sortierung (alphabetisch & numerisch inkl. Komma) "

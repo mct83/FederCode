@@ -105,6 +105,7 @@ class CodeFoldingManager:
     def __init__(self, app):
         self.app = app
         self._folded: dict[int, int] = {}
+        self._blocks_cache: tuple[int, str, dict[int, int]] | None = None
         self._apply_theme()
 
     def _apply_theme(self):
@@ -119,13 +120,40 @@ class CodeFoldingManager:
         self._apply_theme()
         if not self.app.settings.get("code_folding_enabled", True):
             self.unfold_all()
+        self._blocks_cache = None
+        self.app.editor.schedule_gutter()
 
     def folded_lines(self) -> set[int]:
         return set(self._folded.keys())
 
     def _blocks(self) -> dict[int, int]:
+        ver = getattr(self.app, "version", 0)
+        lang = getattr(self.app, "lang", "plain")
+        if self._blocks_cache and self._blocks_cache[0] == ver and self._blocks_cache[1] == lang:
+            return self._blocks_cache[2]
         text = self.app.text.get("1.0", "end-1c")
-        return find_foldable_blocks(text, getattr(self.app, "lang", "plain"))
+        blocks = find_foldable_blocks(text, lang)
+        self._blocks_cache = (ver, lang, blocks)
+        return blocks
+
+    def gutter_markers(self) -> dict[int, bool]:
+        """Liefert {zeile: ist_gefaltet} für klickbare Pfeile (▾/▸) bei Python & JSON."""
+        if not self.app.settings.get("code_folding_enabled", True):
+            return {}
+        if not self.app.settings.get("code_folding_arrows", True):
+            return {}
+        lang = getattr(self.app, "lang", "plain")
+        if lang not in ("python", "json"):
+            return {}
+        blocks = self._blocks()
+        return {ln: (ln in self._folded) for ln in blocks}
+
+    def on_gutter_arrow_click(self, line: int) -> bool:
+        """Schaltet den Block per Einzelklick auf einen Pfeil im Zeilennummern-Rand um."""
+        if line in self.gutter_markers():
+            self.toggle_fold(line)
+            return True
+        return False
 
     def _enclosing_start(self, line: int, blocks: dict[int, int]) -> int | None:
         if line in blocks:

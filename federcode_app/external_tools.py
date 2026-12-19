@@ -25,6 +25,7 @@ import tkinter as tk
 
 from .i18n import N_, tr
 from .settings_tabs import style_btn
+from .window_utils import style_toplevel
 
 OUTPUT_MODE_LABELS = {
     "window": N_("Ausgabefenster"),
@@ -72,6 +73,13 @@ def build_tool_context(app) -> dict[str, str]:
     }
 
 
+def _strip_outer_quotes(token: str) -> str:
+    """Entfernt unter Windows äußere Anführungszeichen, die shlex(posix=False) stehen lässt."""
+    if len(token) >= 2 and token[0] == token[-1] and token[0] in ('"', "'"):
+        return token[1:-1]
+    return token
+
+
 def run_external_tool(tool: dict, ctx: dict[str, str], timeout: int = 30) -> ToolResult:
     """Führt ein konfiguriertes Werkzeug per subprocess.run (ohne shell=True) aus."""
     cmd = expand_placeholders(tool.get("command", ""), ctx).strip()
@@ -81,7 +89,10 @@ def run_external_tool(tool: dict, ctx: dict[str, str], timeout: int = 30) -> Too
     argv = [cmd]
     if args_str:
         try:
-            argv.extend(shlex.split(args_str, posix=(os.name != "nt")))
+            parts = shlex.split(args_str, posix=(os.name != "nt"))
+            if os.name == "nt":
+                parts = [_strip_outer_quotes(p) for p in parts]
+            argv.extend(parts)
         except ValueError as exc:
             return ToolResult(returncode=-1, error=str(exc))
     cwd = expand_placeholders(tool.get("cwd", ""), ctx).strip() or None
@@ -109,7 +120,8 @@ def _show_output_window(app, title: str, res: ToolResult) -> tk.Toplevel:
     win.title(tr("Externes Werkzeug: {name}", name=title))
     win.configure(bg=c["panel_bg"])
     win.transient(app.root)
-    win.geometry("620x400")
+    win.resizable(True, True)
+    win.minsize(520, 340)
 
     status = tr("Exitcode: {code}", code=res.returncode)
     if res.error:
@@ -137,6 +149,7 @@ def _show_output_window(app, title: str, res: ToolResult) -> tk.Toplevel:
     style_btn(b, c)
     b.pack(side="right")
     win.bind("<Escape>", lambda e: win.destroy())
+    style_toplevel(win, app=app, width=720, height=480, focus_widget=box)
     return win
 
 

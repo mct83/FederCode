@@ -14,6 +14,7 @@ Benutzt von: v3_wiring.py, menus_v3.py.
 import tkinter as tk
 
 from .ai_actions import AI_PRESETS
+from .window_utils import focus_after_map, style_toplevel
 from .i18n import tr
 from .menus_v33 import v33_palette_commands
 from .platform_keys import accel as accel_text
@@ -157,5 +158,5 @@ def open_command_palette(app) -> tk.Toplevel:
     win.bind("<Escape>", lambda e: win.destroy())
 
     _refresh()
-    entry.focus_set()
+    style_toplevel(win, app=app, focus_widget=entry)
     return win

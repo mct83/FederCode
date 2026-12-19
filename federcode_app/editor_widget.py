@@ -41,6 +41,8 @@ class CodeEditor(tk.Frame):
         self._colors = {}
         self._font = None
         self._bookmark_provider = None
+        self._fold_provider = None
+        self._fold_click_handler = None
 
         self.columnconfigure(1, weight=1)
         self.rowconfigure(0, weight=1)
@@ -132,9 +134,13 @@ class CodeEditor(tk.Frame):
         return "break"
 
     def _on_gutter_click(self, event):
-        """Klick auf eine Zeilennummer markiert die ganze Zeile."""
+        """Klick auf Pfeil faltet Block; Klick auf Zeilennummer markiert die ganze Zeile."""
         idx = self.text.index(f"@0,{event.y}")
-        line = idx.split(".")[0]
+        line = int(idx.split(".")[0])
+        if self._fold_click_handler is not None:
+            width = int(self.gutter.cget("width"))
+            if event.x >= width - 20 and self._fold_click_handler(line):
+                return "break"
         self.text.tag_remove("sel", "1.0", "end")
         self.text.tag_add("sel", f"{line}.0", f"{line}.0+1l")
         self.text.mark_set("insert", f"{line}.0+1l")
@@ -191,6 +197,13 @@ class CodeEditor(tk.Frame):
         self._bookmark_provider = provider
         self.schedule_gutter()
 
+    def set_fold_provider(self, provider, click_handler=None):
+        """Registriert Pfeil-Provider () -> {zeile: gefaltet} & Klick-Handler (zeile) -> bool."""
+        self._fold_provider = provider
+        self._fold_click_handler = click_handler
+        self._update_gutter_width(force=True)
+        self.schedule_gutter()
+
     def show_line_numbers(self, show: bool):
         self._numbers = show
         if show:
@@ -210,7 +223,8 @@ class CodeEditor(tk.Frame):
         digits = max(3, len(self.text.index("end-1c").split(".")[0]))
         if force or digits != getattr(self, "_digits", 0):
             self._digits = digits
-            self.gutter.configure(width=self._font.measure("0" * digits) + 24)
+            extra = 36 if self._fold_provider else 24
+            self.gutter.configure(width=self._font.measure("0" * digits) + extra)
 
     def redraw_gutter(self):
         """Nur sichtbare Zeilen: von der obersten bis zur untersten Bildschirmzeile."""
@@ -226,6 +240,8 @@ class CodeEditor(tk.Frame):
         current = int(self.text.index("insert").split(".")[0])
         last = int(self.text.index("end-1c").split(".")[0])
         bookmarks = set(self._bookmark_provider()) if self._bookmark_provider else set()
+        folds = self._fold_provider() if self._fold_provider else {}
+        num_x = width - 18 if folds else width - 8
         line = int(self.text.index("@0,0").split(".")[0])
         first = True
         while line <= last:
@@ -233,6 +249,9 @@ class CodeEditor(tk.Frame):
             if info is None:
                 if first:  # Zeilenanfang liegt oberhalb (umgebrochene Zeile)
                     first, line = False, line + 1
+                    continue
+                if any(t.startswith("fc_fold_") for t in self.text.tag_names(f"{line}.0")):
+                    line += 1
                     continue
                 break
             first = False
@@ -242,7 +261,11 @@ class CodeEditor(tk.Frame):
             if line in bookmarks:
                 g.create_text(4, info[1], anchor="nw", text="●",
                               fill=c.get("bookmark_fg", c["active_border"]), font=self._font)
-            g.create_text(width - 8, info[1], anchor="ne", text=str(line),
+            g.create_text(num_x, info[1], anchor="ne", text=str(line),
                           fill=color, font=self._font)
+            if line in folds:
+                arrow = "▸" if folds[line] else "▾"
+                aclr = c.get("active_border", c["gutter_fg_active"]) if folds[line] else c["gutter_fg_active"]
+                g.create_text(width - 4, info[1], anchor="ne", text=arrow, fill=aclr, font=self._font)
             line += 1
         g.create_line(width - 1, 0, width - 1, max(height, 1), fill=c["gutter_line"])

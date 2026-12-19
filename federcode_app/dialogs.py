@@ -49,6 +49,7 @@ SHORTCUTS = (
     (N_("F9"), N_("Diktat starten / beenden (Windows)")),
     (N_("Strg+K"), N_("Befehlspalette öffnen")),
     (N_("Strg+Umschalt+E"), N_("Emoji-Auswahl öffnen")),
+    (N_("Strg+Alt+C"), N_("KI-Assistent: KI-Chat öffnen")),
     (N_("Strg+Alt+I"), N_("KI-Assistent: Freier Prompt")),
     (N_("Strg+Alt+L"), N_("Markiertes Wort im Lexikon nachschlagen")),
     (N_("Strg+Alt+B"), N_("Textbaustein-Kürzel am Cursor einfügen")),

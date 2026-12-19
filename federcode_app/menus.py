@@ -26,7 +26,7 @@ from .i18n import tr
 from .platform_keys import IS_MAC
 from .platform_keys import accel as accel_text
 from .platform_keys import key_seq
-from .themes import THEME_LABELS, THEME_ORDER, is_dark_theme
+from .themes import ALL_THEME_LABELS, ALL_THEME_ORDER, is_dark_theme
 
 
 def _cmd(menu, label, command, accel=None):
@@ -46,6 +46,7 @@ def build_menus(app):
     v["encoding"] = tk.StringVar(value="utf-8")
     v["newline"] = tk.StringVar(value=s["default_newline"])
     v["preview_live"] = tk.BooleanVar(value=s["preview_live_unsaved"])
+    v["tabs_enabled"] = tk.BooleanVar(value=s.get("tabs_enabled", True))
     v["show_tabs"] = tk.BooleanVar(value=s["show_tabs"])
     v["markdown_preview"] = tk.BooleanVar(value=s["markdown_preview_enabled"])
     v["spellcheck"] = tk.BooleanVar(value=False)       # echter Zustand: spell_actions
@@ -128,8 +129,8 @@ def build_menus(app):
     m.add_checkbutton(label=tr("Tab-Leiste anzeigen"), variable=v["show_tabs"],
                       command=app.toggle_tabs)
     theme_menu = tk.Menu(m, tearoff=0)
-    for key in THEME_ORDER:
-        theme_menu.add_radiobutton(label=tr(THEME_LABELS[key]), value=key, variable=v["theme"],
+    for key in ALL_THEME_ORDER:
+        theme_menu.add_radiobutton(label=tr(ALL_THEME_LABELS[key]), value=key, variable=v["theme"],
                                    command=lambda k=key: app.set_theme(k))
     m.add_cascade(label=tr("Design"), menu=theme_menu)
     m.add_checkbutton(label=tr("Dark Mode"), variable=v["dark"], command=app.toggle_dark_mode)

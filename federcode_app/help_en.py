@@ -227,4 +227,5 @@ The version is shown in the window title and under Help → About FederCode.""")
 from .help_v3_en import HELP_V3_EN
 _idx = next(i for i, x in enumerate(HELP) if x[0] == 'statusbar')
 from .help_v33_en import HELP_V33_EN
-HELP[_idx:_idx] = HELP_V3_EN + HELP_V33_EN
+from .help_v34_en import HELP_V34_EN
+HELP[_idx:_idx] = HELP_V3_EN + HELP_V33_EN + HELP_V34_EN

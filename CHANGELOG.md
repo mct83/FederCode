@@ -3,6 +3,24 @@
 Regel: Jede Änderung bekommt eine neue Versionsnummer (Fehlerkorrektur → 2.2.1,
 neue Funktion → 2.3.0) und einen Abschnitt hier oben.
 
+## 3.4.0 – 19.12.2026
+
+### Neu
+- **Interaktiver KI-Chat (`Strg+Alt+C`):** Multi-Turn-Gesprächsverlauf, optionaler Editor-Kontext, direkte Übernahme ins Hauptfenster (Gesamten Text ersetzen, Markierung ersetzen, Am Cursor einfügen, Als Diff vergleichen, Kopieren) sowie Checkbox **„Immer im Vordergrund“** (`-topmost`) im KI-Chat und KI-Antwortfenster.
+- **Echter Tab-Modus (`Ansicht → Tab-Modus aktivieren` / `Einstellungen → Tabs & Dateien`):** `Strg+N` und `Strg+O` öffnen echte neue Tabs statt den aktuellen Tab zu überschreiben; bei Bedarf komplett abschaltbar für reinen Einzelfenster-Modus.
+- **Klickbare Code-Folding-Pfeile (`▾` / `▸`):** Direkt im Zeilennummern-Rand bei Python- und JSON-Dateien (Einzelklick faltet/entfaltet, separat abschaltbar unter *Einstellungen → Editor*).
+- **Windows-System-Design & native Titelleiste:** Neue Design-Option **„Windows-System (Auto)“** (automatische Hell/Dunkel-Erkennung unter Windows & macOS) sowie automatische Anpassung der Windows-10/11-Titelleiste (`DWMWA_USE_IMMERSIVE_DARK_MODE`).
+- **Rechtsklick → Onlinesuche:** Markierten Text (oder Wort unter dem Cursor) direkt per Rechtsklick online suchen; Suchmaschine konfigurierbar unter *Einstellungen → Web & Plugins* (Standard: `google.com`, plus DuckDuckGo, Bing, Ecosia, Startpage & Benutzerdefiniert).
+- **Ausführliche Hilfe direkt bei Plug-ins & Externen Werkzeugen:** Neue Schaltflächen *„Plug-in-Hilfe & Anleitung“* und *„Hilfe & Beispiele“* mit fertigen Beispielen für Windows & macOS.
+
+### Geändert
+- Größere, mittig zentrierte und frei vergrößerbare Fenster für **Einstellungen** (860×680), **Hilfe** (980×720), **MCP-Konfiguration** (840×620) und **KI-Fenster** (820×640 / 780×580) sowie **Font-Cache** im Einstellungsdialog (~1 s schneller ab dem 2. Öffnen).
+
+### Behoben
+- **Windows-Bug in `external_tools.py`:** Äußere Anführungszeichen aus `shlex.split(..., posix=False)` werden unter Windows sauber entfernt.
+- **Windows-Fokus-Fix:** Zentraler `focus_after_map`-Helper verhindert verschlucktes `<Escape>` nach dem Dialog-Mapping.
+- **Windows-sichere Tests:** Echter Startversuch für `pdftotext` in `test_print_pdf.py` und deterministisches Mapping-Polling in `test_gui_more.py`.
+
 ## 3.3.0 – 19.12.2026
 
 ### Neu
