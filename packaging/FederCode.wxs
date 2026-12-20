@@ -5,8 +5,9 @@
 
   Voraussetzung: dist\FederCode-3.6.0.exe wurde mit build_exe.bat gebaut.
   Einmalig vorher:  wix extension add -g WixToolset.UI.wixext/5.0.2
+                    wix extension add -g WixToolset.Util.wixext/5.0.2
   Bauen (im Ordner packaging\):
-      wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.6.0.msi
+      wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext -o ..\dist\FederCode-3.6.0.msi
   Oder einfach: build_msi.bat
 
   Was das MSI macht:
@@ -21,7 +22,8 @@
   Den UpgradeCode NIEMALS ändern – an ihm erkennt Windows "das ist FederCode".
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
-     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Package Name="FederCode"
            Manufacturer="Sebastian Teschner"
            Version="3.6.0"
@@ -42,7 +44,11 @@
       <Directory Id="INSTALLFOLDER" Name="FederCode">
         <Component Id="FederCodeExe">
           <CreateFolder>
-            <Permission User="Users" GenericAll="yes" />
+            <!-- util:PermissionEx statt klassischem Permission-Element: löst "Users"
+               sprachunabhängig über die Well-Known-SID S-1-5-32-545 auf. Das alte
+               LockPermissions-Schema scheiterte auf deutschem Windows mit Fehler
+               1609, weil die Gruppe dort "Benutzer" heißt. -->
+            <util:PermissionEx User="Users" GenericAll="yes" />
           </CreateFolder>
           <File Id="FederCodeExeFile" Source="..\dist\FederCode-3.6.0.exe"
                 Name="FederCode.exe" KeyPath="yes" />

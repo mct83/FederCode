@@ -52,9 +52,17 @@ class TestPdfExport(unittest.TestCase):
             self.assertGreater(raw.count(b"/Type /Page\n") + raw.count(b"/Type /Page "), 1)
 
             try:
-                extracted = subprocess.check_output(["pdftotext", out_path, "-"]).decode("utf-8")
+                # -enc UTF-8 ist noetig: Xpdf-pdftotext (im Gegensatz zu Poppler)
+                # gibt die Ausgabe sonst im System-Codepage (z. B. cp1252) aus.
+                raw_out = subprocess.check_output(
+                    ["pdftotext", "-enc", "UTF-8", out_path, "-"])
             except (OSError, subprocess.SubprocessError):
                 self.skipTest("pdftotext nicht ausführbar (fehlend oder WindowsApps-ACL)")
+            try:
+                extracted = raw_out.decode("utf-8")
+            except UnicodeDecodeError:
+                # Fallback fuer pdftotext-Builds, die -enc UTF-8 ignorieren.
+                extracted = raw_out.decode("cp1252", errors="replace")
             for needle in ("äöü", "ÄÖÜ", "ß", "€", "–", "„Test“", "°", "§",
                            "Seite 1 /", "Seite 2 /", "Bericht äöü.txt", "->", "(Klammern)"):
                 self.assertIn(needle, extracted)
@@ -78,9 +86,9 @@ class TestPrintHtml(unittest.TestCase):
         )
         self.assertIn("@media print", out)
         self.assertIn("window.print()", out)
-        self.assertIn("<script>alert("x")</script>", out)
+        self.assertIn("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;", out)
         self.assertNotIn("<script>alert", out)
-        self.assertIn("<evil>"Doc"", out)
+        self.assertIn("&lt;evil&gt;&quot;Doc&quot;", out)
         self.assertIn('<span class="ln">', out)
 
     def test_markdown_rendering_and_detection(self):

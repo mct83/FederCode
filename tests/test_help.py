@@ -30,6 +30,26 @@ class TestHelpTexts(unittest.TestCase):
                        "preview", "settings", "shortcuts", "mac"):
             self.assertIn(needed, ids)
 
+    def test_all_version_chapters_are_merged(self):
+        """3.5.0-Regression: Jedes HELP_V3x-Kapitel muss in HELP stehen (DE & EN).
+
+        Ein nur importiertes, aber nicht angehängtes Versionsmodul lässt ganze
+        Hilfe-Kapitel im Fenster unsichtbar (Fund beim 3.5.0-Testlauf).
+        """
+        from federcode_app import (help_v33_de, help_v33_en, help_v34_de, help_v34_en,
+                                   help_v35_de, help_v35_en, help_v3_de, help_v3_en)
+        pairs = ((help_v3_de.HELP_V3_DE, help_v3_en.HELP_V3_EN),
+                 (help_v33_de.HELP_V33_DE, help_v33_en.HELP_V33_EN),
+                 (help_v34_de.HELP_V34_DE, help_v34_en.HELP_V34_EN),
+                 (help_v35_de.HELP_V35_DE, help_v35_en.HELP_V35_EN))
+        for de_secs, en_secs in pairs:
+            for sec in de_secs:
+                self.assertIn(sec, HELP_DE)
+            for sec in en_secs:
+                self.assertIn(sec, HELP_EN)
+        titles = " ".join(t for _i, t, _b in HELP_DE) + " ".join(t for _i, t, _b in HELP_EN)
+        self.assertIn("(3.5.0)", titles)
+
     def test_english_help_is_really_english(self):
         text = " ".join(body for _i, _t, body in HELP_EN)
         for german in ("Strg+", "Umschalt", "Einstellungen", "Datei →", "Zeilenende"):
