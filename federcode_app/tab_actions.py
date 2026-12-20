@@ -240,7 +240,11 @@ class TabActions:
         return True
 
     def save_session_tabs(self):
-        """Offene gespeicherte Dateipfade und aktiven Tab in settings sichern."""
+        """Offene gespeicherte Dateipfade sichern (oder leeren, wenn restore_session Aus)."""
+        if not self.settings.get("restore_session", False):
+            self.settings["session_tabs"] = []
+            self.settings["session_active_tab"] = 0
+            return
         self._save_active_tab_state()
         paths = []
         active = 0
@@ -254,7 +258,7 @@ class TabActions:
 
     def restore_session_tabs(self) -> bool:
         """Gespeicherte Sitzung beim Start wiederherstellen (fehlende Dateien überspringen)."""
-        if not self.settings.get("restore_session", True):
+        if not self.settings.get("restore_session", False):
             return False
         stored = [p for p in self.settings.get("session_tabs", []) if isinstance(p, str) and Path(p).is_file()]
         if not stored:

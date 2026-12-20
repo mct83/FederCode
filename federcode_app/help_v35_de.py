@@ -11,8 +11,8 @@ Schnittstelle:
 """
 
 HELP_V35_DE = [
-    ("v35_ui_storage", "Zentrierte Fenster & Konfigurations-Speicherort (3.5.0)", """• Garantiert zentrierte Dialoge: Das Einstellungsfenster (860×660), die Befehlspalette
-  (780×560, Strg+K) und das Hilfe-Fenster (1120×820, max. 90 % Bildschirmgröße, F1) öffnen
+    ("v35_ui_storage", "Zentrierte Fenster & Konfigurations-Speicherort (3.5.0)", """• Garantiert zentrierte Dialoge: Das Einstellungsfenster (1100×700), die Befehlspalette
+  (900×640, Strg+K) und das Hilfe-Fenster (1440×960, max. 90 % Bildschirmgröße, F1) öffnen
   versteckt vorgebaut und garantiert mittig über dem Hauptfenster – nie mehr oben links.
 • Persistente Konfigurationsdatei (federcode_settings.json):
   – Standalone-EXE: wird direkt neben der FederCode-EXE gespeichert (ideal auch für USB).

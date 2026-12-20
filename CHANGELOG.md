@@ -3,6 +3,26 @@
 Regel: Jede Änderung bekommt eine neue Versionsnummer (Fehlerkorrektur → 2.2.1,
 neue Funktion → 2.3.0) und einen Abschnitt hier oben.
 
+## 3.6.0 (2026-12-20)
+
+### Neu & Verbessert (Windows-only Release, auf Basis von 3.5.1)
+- **Sitzungs-Wiederherstellung standardmäßig AUS:** `restore_session` steht ab Werk auf `False` und ist prominent unter *Einstellungen → Allgemein* (*Letzte Sitzung beim Start wiederherstellen*) umschaltbar. Solange die Option deaktiviert ist, leert `save_session_tabs()` beim Beenden `session_tabs`, sodass beim nächsten Start garantiert keine alte Sitzung mehr geladen wird.
+- **Neuer Reiter „Fenstergrößen“ in den Einstellungen:** Breite × Höhe (px) für **Einstellungen** (`1100×760`), **Hilfe & Änderungsprotokoll** (`1440×960`), **Befehlspalette** (`960×680`), **KI-Chat** (`1000×740`) und **KI-Ergebnis** (`920×680`) sind frei konfigurierbar (mit 90 %-Bildschirm-Cap, Zentrierung und „Standardgrößen wiederherstellen“). Mit der Option *Geänderte Dialoggrößen beim Schließen automatisch merken* bleiben per Maus vergrößerte Dialoge dauerhaft in `federcode_settings.json` gespeichert.
+- **Performance-Optimierung für große HTML- & Code-Dateien (z. B. 156 KB+):**
+  - **Früheres Viewport-Highlighting (`highlight.py`):** `FULL_CHARS` auf `35_000` (zuvor `200_000`), `MARGIN_LINES` auf `120` (zuvor `300`) und Schnellprüfung ab `450` Zeilen – große Dateien färben nur noch den sichtbaren Bereich ± 120 Zeilen.
+  - **Langzeilen-Schutz:** Einzelzeilen über `4.000` Zeichen (z. B. minifiziertes HTML/CSS/JS) werden begrenzt gelext, ohne die umliegenden Zeilen ungefärbt zu lassen oder die Oberfläche einzufrieren.
+  - **Flüssiges Tippen & Scrollen (`view_updates.py`, `links.py`):** Adaptives Debouncing für große Dokumente, Wortzahl- & Format-Cache pro Dokumentversion (Cursorbewegung ohne 156-KB-Vollscan), gezielte Klammer-/Tag-Prüfung erst bei Klammer/Tag am Cursor sowie Viewport-begrenztes Link-Highlighting.
+
+## 3.5.1 (2026-12-20)
+
+### Behoben
+- **Absturz beim Exportieren/Importieren von API-Schlüsseln:** Der Klick auf *API-Schlüssel exportieren (PC-Umzug) …* bzw. *API-Schlüssel importieren …* löste `_tkinter.TclError: bad screen distance "0 12"` aus (Dialog „Unerwarteter Fehler"). Ursache: ein Tuple-Wert (`pady=(0, 12)`) als Option im `tk.Frame`-Konstruktor in `settings_tab_v35.py` – Tk parst Widget-Konstruktor-Optionen als Einzelwerte (Screen Distance), Tupel-Padding funktioniert nur in `pack()`/`grid()`. Das Padding sitzt jetzt korrekt im `pack()`-Aufruf; ein neuer Regressionstest (`tests/test_v35_features.py`) öffnet den Passwort-Dialog direkt.
+
+### Geändert
+- **Größere Fenster:** Einstellungsfenster `1100×700` (zuvor `860×660`), Befehlspalette `900×640` (zuvor `780×560`), Hilfe-Fenster `1440×960` (zuvor `1120×820`; 90 %-Bildschirm-Cap bleibt). Mindestgrößen unverändert (`780×580` bzw. `640×420`).
+- Hilfetexte (DE/EN) und README auf die neuen Fenstergrößen aktualisiert.
+- **User-Agent-Header** (`ai_client.py`, `lexicon.py`, `webhook_bridge.py`) leiten sich jetzt dynamisch aus `VERSION` ab – waren teils seit 3.0.0 bzw. 3.3.0 fest veraltet.
+
 ## 3.5.0 (2026-12-20)
 
 ### Neu & Verbessert (Windows-only Release)

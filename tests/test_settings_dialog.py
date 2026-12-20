@@ -74,9 +74,9 @@ class TestSettingsExportImport(unittest.TestCase):
             self.assertEqual(loaded["tab_width"], 1)
 
     def test_reset_restores_session_toggle(self):
-        cur = {**DEFAULT_SETTINGS, "restore_session": False, "theme": "sepia"}
+        cur = {**DEFAULT_SETTINGS, "restore_session": True, "theme": "sepia"}
         fresh = reset_settings(cur)
-        self.assertTrue(fresh["restore_session"])
+        self.assertFalse(fresh["restore_session"])
         self.assertEqual(fresh["theme"], "dark")
 
 
@@ -93,7 +93,7 @@ class TestSettingsDialogGui(GuiTestCase):
         titles = [nb.tab(i, "text") for i in range(nb.index("end"))]
         self.assertEqual(
             titles,
-            ["Allgemein", "Editor", "Tabs & Dateien", "Vorschau & Vergleich", "Sprache & Diktat", "KI & MCP", "Web & Plugins"],
+            ["Allgemein", "Editor", "Tabs & Dateien", "Vorschau & Vergleich", "Sprache & Diktat", "KI & MCP", "Web & Plugins", "Fenstergrößen"],
         )
         dlg.destroy()
         self.pump(40)

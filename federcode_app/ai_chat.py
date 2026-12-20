@@ -289,5 +289,5 @@ def open_ai_chat(app, initial_messages: list[dict] | None = None,
             win.attributes("-topmost", True)
         except tk.TclError:
             pass
-    style_toplevel(win, app=app, width=820, height=640, focus_widget=inp)
+    style_toplevel(win, app=app, focus_widget=inp, dialog_key="ai_chat")
     return win

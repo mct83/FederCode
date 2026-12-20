@@ -23,6 +23,7 @@ import urllib.parse
 import urllib.request
 from tkinter import messagebox
 
+from . import VERSION
 from .window_utils import focus_after_map, style_toplevel
 from .i18n import get_language, tr
 from .links import open_url_in_browser
@@ -66,7 +67,7 @@ def _fetch_json(url: str, timeout: int, opener=None) -> dict:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "FederCode/3.0.0 (Lexicon Lookup; stdlib)",
+            "User-Agent": f"FederCode/{VERSION} (Lexicon Lookup; stdlib)",
             "Accept": "application/json",
         },
     )

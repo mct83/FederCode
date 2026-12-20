@@ -26,6 +26,7 @@ import threading
 import urllib.error
 import urllib.request
 
+from . import VERSION
 from .i18n import tr
 
 
@@ -56,7 +57,7 @@ def send_webhook_sync(
     if not target.startswith(("http://", "https://")):
         return False, tr("Ungültige Webhook-URL (http:// oder https:// erwartet).")
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    headers = {"Content-Type": "application/json; charset=utf-8", "User-Agent": "FederCode/3.3.0"}
+    headers = {"Content-Type": "application/json; charset=utf-8", "User-Agent": f"FederCode/{VERSION}"}
     if token:
         headers["Authorization"] = f"Bearer {token.strip()}"
     req = urllib.request.Request(target, data=body, headers=headers, method="POST")

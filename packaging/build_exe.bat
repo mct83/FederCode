@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 rem ------------------------------------------------------------------
-rem  build_exe.bat - baut dist\FederCode-3.5.0.exe mit PyInstaller.
+rem  build_exe.bat - baut dist\FederCode-3.6.0.exe mit PyInstaller.
 rem  Doppelklick genuegt. Voraussetzung: Python 3.10+ fuer Windows
 rem  (mit "py"-Starter, Standard beim Installer von python.org).
 rem
@@ -46,7 +46,7 @@ echo [3/3] EXE bauen ...
 py -3 -m PyInstaller --noconfirm --clean packaging\FederCode.spec || goto :fehler
 
 echo.
-echo Fertig: dist\FederCode-3.5.0.exe
+echo Fertig: dist\FederCode-3.6.0.exe
 if defined OHNE_TESTS echo (Achtung: ohne Tests gebaut.)
 pause
 exit /b 0

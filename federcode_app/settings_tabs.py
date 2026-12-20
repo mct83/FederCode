@@ -152,9 +152,10 @@ def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
     _update_preview()
     _add_checks(t_gen, (
         ("sync_windows_titlebar", tr("Windows-Titelleiste an Design anpassen")),
+        ("restore_session", tr("Letzte Sitzung beim Start wiederherstellen")),
     ), s, bool_vars, chk_kw, start_row=6)
     from .settings_tab_v35 import add_config_location_controls
-    apply_cfg_loc = add_config_location_controls(t_gen, c, lbl_kw, start_row=7)
+    apply_cfg_loc = add_config_location_controls(t_gen, c, lbl_kw, start_row=8)
     t_gen.columnconfigure(1, weight=1)
 
     # 2. Editor
@@ -186,7 +187,6 @@ def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
     _add_checks(t_tf, (
         ("tabs_enabled", tr("Tab-Modus aktivieren (Strg+N / Strg+O öffnen neue Tabs)")),
         ("show_tabs", tr("Tab-Leiste oben anzeigen")),
-        ("restore_session", tr("Sitzung beim Start wiederherstellen")),
         ("make_backup", tr("Beim Speichern Sicherung „.bak“ anlegen")),
     ), s, bool_vars, chk_kw)
     v_nl = tk.StringVar(value=s["default_newline"])
@@ -220,9 +220,11 @@ def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
     t_sp = make_tab(tr("Sprache & Diktat"))
     add_speech_tab(app, t_sp, s, c, bool_vars, speech_vars, lbl_kw, chk_kw)
 
-    # 6. KI & MCP  +  7. Web & Plugins
+    # 6. KI & MCP  +  7. Web & Plugins  +  8. Fenstergrößen
+    from .settings_tab_windows import add_windows_settings_tab
     collect_ai = add_ai_settings_tab(app, nb, prefix, c, lbl_kw)
     collect_web = add_web_plugins_tab(app, nb, prefix, c, bool_vars, lbl_kw, chk_kw)
+    collect_win = add_windows_settings_tab(app, nb, prefix, c, bool_vars, lbl_kw, chk_kw)
 
     def collect_updates() -> dict:
         try:
@@ -250,6 +252,7 @@ def build_settings_tabs(app, nb: ttk.Notebook, prefix: str, c: dict):
         upd["default_new_template"] = get_default_tpl()
         upd.update(collect_ai())
         upd.update(collect_web())
+        upd.update(collect_win())
         apply_cfg_loc({**s, **upd})
         return upd
 

@@ -17,6 +17,7 @@ from .settings_v34 import V34_ALLOWED_ENUMS, V34_DEFAULT_SETTINGS
 from .settings_v35 import (
     V35_ALLOWED_ENUMS, V35_DEFAULT_SETTINGS, merge_v35_secrets, sanitize_v35_for_export,
 )
+from .settings_v36 import V36_DEFAULT_SETTINGS, V36_INT_RANGES
 
 TEMPLATE_CHOICES = ("none", "yaml", "html", "csv", "json", "markdown")
 OUTPUT_MODES = ("window", "clipboard", "replace", "insert")
@@ -39,6 +40,7 @@ V33_DEFAULT_SETTINGS = {
     "external_tools": [],
     **V34_DEFAULT_SETTINGS,
     **V35_DEFAULT_SETTINGS,
+    **V36_DEFAULT_SETTINGS,
 }
 
 V33_ALLOWED_ENUMS = {
@@ -49,6 +51,7 @@ V33_ALLOWED_ENUMS = {
 
 V33_INT_RANGES = {
     "webhook_listener_port": (1024, 65535),
+    **V36_INT_RANGES,
 }
 
 

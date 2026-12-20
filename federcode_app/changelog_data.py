@@ -19,6 +19,41 @@ Neue Version: Eintrag GANZ OBEN einfügen (zusammen mit CHANGELOG.md).
 KIND_TITLES = {"neu": ("Neu", "New"), "fix": ("Behoben", "Fixed"), "chg": ("Geändert", "Changed")}
 
 ENTRIES = [
+    ("3.6.0", "20.12.2026", [
+        ("chg", "Sitzungs-Wiederherstellung beim Start standardmäßig deaktiviert (restore_session = False), "
+                "prominent unter Einstellungen → Allgemein umschaltbar; bei deaktivierter Option werden beim "
+                "Beenden keine alten Tabs mehr in session_tabs gespeichert.",
+         "Session restore on startup is now disabled by default (restore_session = False), prominently "
+         "toggled under Settings → General; when disabled, old tabs are cleared instead of saved on exit."),
+        ("neu", "Neuer Reiter „Fenstergrößen“ in den Einstellungen: Breite × Höhe für Einstellungen (1100×760), "
+                "Hilfe (1440×960), Befehlspalette (960×680), KI-Chat (1000×740) und KI-Ergebnis (920×680) frei "
+                "einstellbar, plus „Geänderte Dialoggrößen beim Schließen automatisch merken“ und Reset-Button.",
+         "New “Window Sizes” tab in Settings: freely configure Width × Height for Settings (1100×760), "
+         "Help (1440×960), Command Palette (960×680), AI Chat (1000×740), and AI Result (920×680), plus "
+         "“Automatically remember resized dialog sizes on close” and a reset button."),
+        ("neu", "Performance-Optimierung für große HTML-/Code-Dateien (~156 KB+): Viewport-Highlighting schon ab "
+                "35 KB (± 120 Zeilen), Langzeilen-Schutz (> 4.000 Zeichen), adaptives Debouncing, Wortzahl-Cache "
+                "pro Dokumentversion, Viewport-Link-Scan und gezieltes Klammer-/Tag-Matching.",
+         "Performance optimization for large HTML/code files (~156 KB+): viewport highlighting starting at "
+         "35 KB (± 120 lines), long-line protection (> 4,000 chars), adaptive debouncing, per-version "
+         "word-count cache, viewport link scanning, and targeted bracket/tag matching."),
+    ]),
+    ("3.5.1", "20.12.2026", [
+        ("fix", "Absturz beim Exportieren/Importieren von API-Schlüsseln ('bad screen distance \"0 12\"'): "
+                "Tuple-Padding im tk.Frame-Konstruktor (settings_tab_v35.py) – Widget-Optionen wollen "
+                "Einzelwerte, Tupel nur in pack()/grid(). Padding jetzt korrekt im pack()-Aufruf + Regressionstest.",
+         "Crash when exporting/importing API keys ('bad screen distance \"0 12\"'): tuple padding in the "
+         "tk.Frame constructor (settings_tab_v35.py) — widget options want scalar values, tuples only work in "
+         "pack()/grid(). Padding now correctly in the pack() call + regression test."),
+        ("chg", "Größere Fenster: Einstellungen 1100×700 (zuvor 860×660), Befehlspalette 900×640 "
+                "(zuvor 780×560), Hilfe-Fenster 1440×960 (zuvor 1120×820).",
+         "Larger windows: Settings 1100×700 (was 860×660), Command Palette 900×640 (was 780×560), "
+         "Help window 1440×960 (was 1120×820)."),
+        ("chg", "User-Agent-Header (KI-Client, Lexicon, Webhook-Bridge) leiten sich jetzt dynamisch aus "
+                "VERSION ab – waren teils seit 3.0.0 bzw. 3.3.0 fest veraltet.",
+         "User-Agent headers (AI client, lexicon, webhook bridge) now derive dynamically from VERSION — "
+         "previously hardcoded and stale (3.0.0 / 3.3.0)."),
+    ]),
     ("3.5.0", "20.12.2026", [
         ("fix", "Einstellungsfenster öffnet garantiert mittig über dem Hauptfenster (versteckt vorgebaut, "
                 "relativ zum Elternfenster mit <Map>-Guard – nie mehr oben links).",

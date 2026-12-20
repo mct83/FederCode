@@ -41,6 +41,7 @@ def open_settings(app, initial_tab: int = 0) -> tk.Toplevel:
         active_idx = nb.index("current")
         s.update(collect_updates())
         app.apply_all_settings()
+        win._skip_size_save = True
         win.destroy()
         if not close:
             open_settings(app, initial_tab=active_idx)
@@ -101,6 +102,6 @@ def open_settings(app, initial_tab: int = 0) -> tk.Toplevel:
 
     win.bind("<Return>", lambda e: _apply(True))
     win.bind("<Escape>", lambda e: win.destroy())
-    style_toplevel(win, app=app, width=860, height=660, focus_widget=nb)
+    style_toplevel(win, app=app, dialog_key="settings")
     win.grab_set()
     return win

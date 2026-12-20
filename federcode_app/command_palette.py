@@ -159,5 +159,5 @@ def open_command_palette(app) -> tk.Toplevel:
     win.bind("<Escape>", lambda e: win.destroy())
 
     _refresh()
-    style_toplevel(win, app=app, width=780, height=560, focus_widget=entry)
+    style_toplevel(win, app=app, focus_widget=entry, dialog_key="palette")
     return win

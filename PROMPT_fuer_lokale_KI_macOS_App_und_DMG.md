@@ -8,15 +8,15 @@ Terminal). Der Prompt ist kurz, damit bei ca. 32k Kontext Platz für Code bleibt
 Kurzfassung:
 - Gebaut wird **auf dem Mac selbst** (PyInstaller kann keine Mac-Apps unter Windows bauen).
 - **Python von python.org** (bringt Tk 8.6 mit), nicht das Apple-Python.
-- `./packaging/build_mac.sh` → `dist/FederCode.app` + `dist/FederCode-3.2.0.dmg`.
+- `./packaging/build_mac.sh` → `dist/FederCode.app` + `dist/FederCode-3.6.0.dmg`.
 - Ohne Apple-Entwicklerkonto warnt macOS beim ersten Start → Rechtsklick → Öffnen.
 
 ---
 
 === PROMPT ANFANG ===
 
-Du hilfst mir (Basti) dabei, meinen Python-Editor **FederCode 3.2.0** (Python 3 + tkinter,
-nur Standardbibliothek) auf meinem Mac als App `FederCode.app` und als `FederCode-3.2.0.dmg`
+Du hilfst mir (Basti) dabei, meinen Python-Editor **FederCode 3.6.0** (Python 3 + tkinter,
+nur Standardbibliothek) auf meinem Mac als App `FederCode.app` und als `FederCode-3.6.0.dmg`
 zu bauen. Antworte auf Deutsch, kurz und Schritt für Schritt, mit Befehlen für das
 Terminal (zsh). Wenn dir eine Datei fehlt, frag danach, statt zu raten.
 
@@ -42,7 +42,7 @@ icon.png                        Programmsymbol 1024 × 1024
 2. Jede Datei hat einen Kopfkommentar (Zweck + Schnittstelle) – mitpflegen.
 3. Antworte mit kompletten Dateien oder klar markierten Ersetzungen, nie „… Rest gleich“.
 4. **Checkliste `REGELN_LOKALE_KI.md` beachten** (u. a. `Strg+Leertaste` auf macOS nicht auf `⌘+Leertaste`/Spotlight legen).
-5. **Jede Änderung zählt die Version hoch** (3.2.0 → 2.5.1 usw.): federcode_app/__init__.py,
+5. **Jede Änderung zählt die Version hoch** (3.6.0 → 3.5.2 usw.): federcode_app/__init__.py,
    packaging/FederCode_mac.spec, packaging/FederCode.spec, packaging/build_mac.sh,
    Windows-Dateien (version_info.txt, FederCode.wxs, *.bat), README.md, CHANGELOG.md.
    Dazu oben in `federcode_app/changelog_data.py` einen Eintrag (Deutsch + Englisch).
@@ -104,10 +104,10 @@ export FEDERCODE_SIGN_ID="Developer ID Application: Sebastian Teschner (TEAMID)"
 ./packaging/build_mac.sh universal2
 codesign --force --deep --options runtime --timestamp \
   --sign "$FEDERCODE_SIGN_ID" dist/FederCode.app
-codesign --sign "$FEDERCODE_SIGN_ID" --timestamp dist/FederCode-3.2.0.dmg
+codesign --sign "$FEDERCODE_SIGN_ID" --timestamp dist/FederCode-3.6.0.dmg
 xcrun notarytool store-credentials federcode --apple-id DEINE@APPLE.ID --team-id TEAMID
-xcrun notarytool submit dist/FederCode-3.2.0.dmg --keychain-profile federcode --wait
-xcrun stapler staple dist/FederCode-3.2.0.dmg
+xcrun notarytool submit dist/FederCode-3.6.0.dmg --keychain-profile federcode --wait
+xcrun stapler staple dist/FederCode-3.6.0.dmg
 spctl -a -vv dist/FederCode.app        # Prüfung: "accepted, source=Notarized Developer ID"
 ```
 (Nach dem Signieren der App das DMG neu erstellen, damit die signierte App drin ist.)

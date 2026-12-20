@@ -13,5 +13,5 @@ Regel:     JEDE Änderung zählt VERSION hoch (z. B. 2.3.0 -> 2.3.1 für Fehlerk
 """
 
 APP_NAME = "FederCode"
-VERSION = "3.5.0"
+VERSION = "3.6.0"
 AUTHOR = "Sebastian Teschner"

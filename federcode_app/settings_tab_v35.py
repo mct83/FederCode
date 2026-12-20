@@ -69,8 +69,10 @@ def _ask_migration_password(parent, c: dict, title: str, confirm: bool, app=None
         result[0] = pw
         win.destroy()
 
-    bar = tk.Frame(win, bg=c["panel_bg"], padx=14, pady=(0, 12))
-    bar.pack(fill="x")
+    # WICHTIG: Widget-Optionen wollen EINZELwerte – ein Tuple hier (pady=(0, 12)) wirft
+    # TclError: bad screen distance "0 12". Tupel-Padding nur in pack()/grid() verwenden!
+    bar = tk.Frame(win, bg=c["panel_bg"], padx=14)
+    bar.pack(fill="x", pady=(0, 12))
     b_ok = tk.Button(bar, text=tr("OK"), width=10, command=_ok)
     b_cancel = tk.Button(bar, text=tr("Abbrechen"), width=10, command=win.destroy)
     _style_btn(b_ok, c)

@@ -82,6 +82,7 @@ class TestTabsAndSession(GuiTestCase):
         self.app.new_tab()
         self.app.open_path(p2, ask=False)
         self.app.switch_tab(0)
+        self.app.settings["restore_session"] = True
         self.app.vars["show_tabs"].set(False)
         self.app.toggle_tabs()
         self.app.save_session_tabs()

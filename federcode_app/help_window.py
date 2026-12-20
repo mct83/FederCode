@@ -26,7 +26,7 @@ from .help_de import HELP as HELP_DE
 from .help_en import HELP as HELP_EN
 from .i18n import get_language, tr
 from .platform_keys import IS_MAC, mac_symbols
-from .window_utils import style_toplevel
+from .window_utils import resolve_dialog_size, style_toplevel
 
 
 def help_sections(lang: str, mac: bool = IS_MAC):
@@ -65,10 +65,7 @@ class InfoWindow(tk.Toplevel):
         c = app.c
         self.title(title)
         self.resizable(True, True)
-        sw = max(640, int(self.winfo_screenwidth()))
-        sh = max(480, int(self.winfo_screenheight()))
-        w = min(1120, int(sw * 0.90))
-        h = min(820, int(sh * 0.90))
+        w, h = resolve_dialog_size(self, app, "help", 1440, 960)
         self.minsize(min(720, w), min(500, h))
         self.configure(bg=c["bg"])
         self._build(c)
@@ -81,7 +78,7 @@ class InfoWindow(tk.Toplevel):
         self.bind("<F3>", lambda e: self.next_match())
         self.bind("<Shift-F3>", lambda e: self.next_match(True))
         self.listbox.selection_set(0)
-        style_toplevel(self, app=app, width=w, height=h, focus_widget=self.entry)
+        style_toplevel(self, app=app, width=w, height=h, focus_widget=self.entry, dialog_key="help")
 
     # ------------------------------------------------------------ Aufbau
     def _build(self, c):

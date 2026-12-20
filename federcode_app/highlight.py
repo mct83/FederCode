@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-highlight.py – Syntax-Hervorhebung.
+highlight.py – Syntax-Hervorhebung mit Viewport-Modus & Langzeilen-Schutz (3.6.0).
 
 Teil 1 (ohne GUI, testbar):  Lexer / get_lexer / tokenize
     tokenize(text, sprache) -> [(tag, anfang, ende), ...]   Positionen ab 0,
@@ -12,11 +12,12 @@ Teil 2 (für das Tk-Text-Widget): Highlighter
         .needs_update() -> bool           – nach dem Scrollen: ist der sichtbare
                                             Bereich schon gefärbt?
         .invalidate()                     – nach Textänderungen aufrufen
-Warum nur der sichtbare Bereich? Bei großen Dateien (z. B. 20.000 Zeilen HTML)
-dauert das Färben des ganzen Textes zu lange und würde bei jedem Tastendruck
-bremsen. Grenze: FULL_CHARS. Einschränkung: Beginnt ein mehrzeiliger Kommentar
-weit oberhalb des sichtbaren Bereichs (mehr als MARGIN_LINES), wird er dort
-evtl. nicht als Kommentar erkannt.
+Schnittstelle:
+    FULL_CHARS, MARGIN_LINES, MAX_LINE_CHARS, Lexer, get_lexer, tokenize, Highlighter
+Warum nur der sichtbare Bereich? Bei großen Dateien (z. B. 156 KB HTML) dauert das
+komplette Neu-Färben bei jedem Tastendruck zu lange. Ab FULL_CHARS (35 KB) oder
+FULL_LINES (450 Zeilen) wird nur der sichtbare Bereich ± MARGIN_LINES (120 Zeilen)
+gefärbt; extrem lange/minifizierte Zeilen (> MAX_LINE_CHARS) werden begrenzt gelext.
 Benutzt von: view_updates.py, brackets.py (tokenize für Strings/Kommentare).
 """
 
@@ -26,10 +27,12 @@ from .languages import LANGUAGES
 from .textindex import LineIndex, count_chars
 from .themes import SYN_TAGS
 
-FULL_CHARS = 200_000     # bis hierhin wird das ganze Dokument gefärbt
-MARGIN_LINES = 300       # darüber: sichtbarer Bereich ± so viele Zeilen
-MAX_CHUNK_CHARS = 600_000  # noch größere Stücke (riesige Zeilen) bleiben ungefärbt
-BATCH = 1500             # so viele Bereiche pro tag_add-Aufruf (schneller)
+FULL_CHARS = 35_000        # ab ~35 KB nur sichtbaren Bereich ± MARGIN_LINES färben
+FULL_LINES = 450           # Schnellprüfung: ab hier direkt Viewport-Modus ohne count_chars
+MARGIN_LINES = 120         # sichtbarer Bereich ± so viele Zeilen
+MAX_LINE_CHARS = 4_000     # Langzeilen-Schutz: Einzelzeilen darüber begrenzt lexen
+MAX_CHUNK_CHARS = 600_000  # Sicherheitsgrenze für extrem große Chunks
+BATCH = 1500               # so viele Bereiche pro tag_add-Aufruf (schneller)
 _TRAILING = re.compile(r"[ \t]+$", re.MULTILINE)
 
 _cache = {}
@@ -71,6 +74,37 @@ def tokenize(text: str, key: str) -> list:
     return get_lexer(key).tokens(text)
 
 
+def _tokenize_safe(lexer: Lexer, chunk: str) -> list:
+    """Lext chunk sicher; Einzelzeilen > MAX_LINE_CHARS werden auf MAX_LINE_CHARS begrenzt."""
+    if len(chunk) <= MAX_LINE_CHARS:
+        return lexer.tokens(chunk)
+    lines = chunk.splitlines(keepends=True)
+    if all(len(ln) <= MAX_LINE_CHARS for ln in lines):
+        return lexer.tokens(chunk) if len(chunk) <= MAX_CHUNK_CHARS else []
+    out: list = []
+    pos = 0
+    buf: list[str] = []
+    buf_start = 0
+
+    def _flush():
+        if buf:
+            lexer.tokens("".join(buf), base=buf_start, out=out)
+            buf.clear()
+
+    for ln in lines:
+        ln_len = len(ln)
+        if ln_len > MAX_LINE_CHARS:
+            _flush()
+            lexer.tokens(ln[:MAX_LINE_CHARS], base=pos, out=out)
+        else:
+            if not buf:
+                buf_start = pos
+            buf.append(ln)
+        pos += ln_len
+    _flush()
+    return out
+
+
 class Highlighter:
     def __init__(self, text_widget, astral_units: int = 1):
         self.text = text_widget
@@ -82,7 +116,8 @@ class Highlighter:
 
     def _visible_lines(self):
         first = int(self.text.index("@0,0").split(".")[0])
-        last = int(self.text.index(f"@0,{self.text.winfo_height()}").split(".")[0])
+        h = max(1, int(self.text.winfo_height()))
+        last = int(self.text.index(f"@0,{h}").split(".")[0])
         return first, last
 
     def needs_update(self) -> bool:
@@ -97,8 +132,10 @@ class Highlighter:
 
     def run(self, key: str | None, trailing_ws: bool = False):
         total_lines = int(self.text.index("end-1c").split(".")[0])
-        chars = count_chars(self.text, "1.0", "end-1c")
-        if chars <= FULL_CHARS:
+        is_large = total_lines > FULL_LINES
+        if not is_large:
+            is_large = count_chars(self.text, "1.0", "end-1c") > FULL_CHARS
+        if not is_large:
             first, last = 1, total_lines
         else:
             vis_first, vis_last = self._visible_lines()
@@ -106,20 +143,18 @@ class Highlighter:
             last = min(total_lines, vis_last + MARGIN_LINES)
         start, end = f"{first}.0", f"{last}.0 lineend"
         self.clear(start, end)
-        self.done = (first, last) if chars > FULL_CHARS else (1, total_lines)
+        self.done = (first, last) if is_large else (1, total_lines)
         chunk = self.text.get(start, end)
-        if len(chunk) > MAX_CHUNK_CHARS:
-            return
         idx = LineIndex(chunk, base_line=first, astral_units=self.astral_units)
         if key and key in LANGUAGES:
             groups = {}
-            for tag, s, e in get_lexer(key).tokens(chunk):
+            for tag, s, e in _tokenize_safe(get_lexer(key), chunk):
                 groups.setdefault(tag, []).extend((idx.to_index(s), idx.to_index(e)))
             if LANGUAGES[key].get("header_line") and first == 1:
                 groups.setdefault("syn_header", []).extend(("1.0", "1.0 lineend"))
             for tag, ranges in groups.items():
                 self._add(tag, ranges)
-        if trailing_ws:
+        if trailing_ws and len(chunk) <= MAX_CHUNK_CHARS:
             ranges = []
             for m in _TRAILING.finditer(chunk):
                 ranges.extend((idx.to_index(m.start()), idx.to_index(m.end())))

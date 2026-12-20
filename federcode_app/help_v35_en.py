@@ -11,8 +11,8 @@ Schnittstelle:
 """
 
 HELP_V35_EN = [
-    ("v35_ui_storage", "Centered Dialogs & Configuration Storage Path (3.5.0)", """• Guaranteed centered dialogs: Settings (860×660), Command Palette (780×560, Ctrl+K),
-  and Help (1120×820, capped at 90% of screen size, F1) are built hidden and placed cleanly
+    ("v35_ui_storage", "Centered Dialogs & Configuration Storage Path (3.5.0)", """• Guaranteed centered dialogs: Settings (1100×700), Command Palette (900×640, Ctrl+K),
+  and Help (1440×960, capped at 90% of screen size, F1) are built hidden and placed cleanly
   centered over the main window — never top-left.
 • Persistent configuration file (federcode_settings.json):
   – Standalone EXE: stored right next to the FederCode executable (great for portable use).

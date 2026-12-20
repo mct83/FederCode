@@ -21,6 +21,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import VERSION
 from .ai_providers import build_effective_system_prompt
 from .i18n import tr
 
@@ -66,7 +67,7 @@ def build_chat_request(profile: dict, messages: list[dict],
     if not cleaned:
         raise AIError(tr("Keine Nachricht zum Senden vorhanden."))
 
-    headers = {"Content-Type": "application/json", "User-Agent": "FederCode/3.5.0"}
+    headers = {"Content-Type": "application/json", "User-Agent": f"FederCode/{VERSION}"}
 
     if protocol == "anthropic":
         headers["x-api-key"] = api_key

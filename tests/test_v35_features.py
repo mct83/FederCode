@@ -224,7 +224,7 @@ class TestV35Gui(GuiTestCase):
         dlg.destroy()
         self.pump(20)
 
-        # 2. Befehlspalette größer (780x560)
+        # 2. Befehlspalette größer (900x640)
         pal = open_command_palette(self.app)
         self.pump(80)
         p_size = pal.geometry().split("+")[0]
@@ -234,7 +234,7 @@ class TestV35Gui(GuiTestCase):
         pal.destroy()
         self.pump(20)
 
-        # 3. Hilfe-Fenster größer (bis 1120x820, max. 90 % Bildschirm)
+        # 3. Hilfe-Fenster größer (bis 1440x960, max. 90 % Bildschirm)
         hw = open_help(self.app)
         self.pump(80)
         h_size = hw.geometry().split("+")[0]
@@ -242,6 +242,56 @@ class TestV35Gui(GuiTestCase):
         self.assertGreaterEqual(hw_w, 900)
         self.assertGreaterEqual(hw_h, 640)
         hw.close()
+        self.pump(20)
+
+    def test_migration_password_dialog_opens_and_returns(self):
+        # Regressionstest für den 3.5.0-Bug: bad screen distance "0 12" – ein Tuple
+        # als Option im tk.Frame-Konstruktor (settings_tab_v35.py). Der Passwort-Dialog
+        # muss sich bauen, öffnen und das eingegebene Passwort zurückgeben.
+        from tkinter import Button, Entry, Toplevel
+        from federcode_app import settings_tab_v35 as st
+        bekannt = set(self.root.winfo_children())
+        out = {}
+
+        def interact(versuche=100):
+            dlg = next((w for w in self.root.winfo_children()
+                        if isinstance(w, Toplevel) and w not in bekannt), None)
+            if dlg is None or not dlg.winfo_ismapped():
+                if versuche > 0:
+                    self.root.after(30, lambda: interact(versuche - 1))
+                    return
+                if dlg is not None:
+                    dlg.destroy()   # Deadline: wait_window() beenden lassen
+                return
+            out["titel"] = dlg.title()
+            out["groesse"] = dlg.geometry()
+            felder, knoepfe = [], []
+
+            def sammle(w):
+                for kind in w.winfo_children():
+                    if isinstance(kind, Entry):
+                        felder.append(kind)
+                    elif isinstance(kind, Button):
+                        knoepfe.append(kind)
+                    sammle(kind)
+
+            sammle(dlg)
+            self.assertEqual(len(felder), 2, "Passwort- + Bestätigungsfeld erwartet")
+            for f in felder:
+                f.delete(0, "end")
+                f.insert(0, "Geheim2026!")
+            ok = next((b for b in knoepfe if b.cget("text") == "OK"), None)
+            self.assertIsNotNone(ok, "OK-Knopf nicht gefunden")
+            ok.invoke()
+
+        self.root.after(60, interact)
+        pw = st._ask_migration_password(self.root, self.app.c, "API-Schlüssel exportieren",
+                                        confirm=True, app=self.app)
+        self.assertEqual(pw, "Geheim2026!")
+        self.assertEqual(out.get("titel"), "API-Schlüssel exportieren")
+        w, h = (int(v) for v in out.get("groesse", "0x0").split("+")[0].split("x"))
+        self.assertGreaterEqual(w, 400)
+        self.assertGreaterEqual(h, 140)
         self.pump(20)
 
 

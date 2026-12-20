@@ -162,7 +162,7 @@ def _show_result_dialog(app, title: str, result_text: str, is_selection: bool,
             pass
 
     win.bind("<Escape>", lambda e: win.destroy())
-    style_toplevel(win, app=app, width=780, height=580, focus_widget=box)
+    style_toplevel(win, app=app, focus_widget=box, dialog_key="ai_result")
     return win
 
 

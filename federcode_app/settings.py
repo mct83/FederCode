@@ -58,7 +58,7 @@ DEFAULT_SETTINGS = {
     "diff_ignore_case": False,    # Groß-/Kleinschreibung ignorieren
     # Tabs & Sitzung (tab_actions.py)
     "show_tabs": True,            # Tab-Leiste oben anzeigen (aus = mehr Platz)
-    "restore_session": True,      # offene Dateien beim Neustart wiederherstellen
+    "restore_session": False,     # offene Dateien beim Neustart wiederherstellen (Standard: Aus)
     "session_tabs": [],           # offene Dateipfade beim Beenden
     "session_active_tab": 0,      # Index des aktiven Tabs beim Beenden
     # Browser-Vorschau (preview_actions.py)

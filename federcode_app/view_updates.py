@@ -1,15 +1,11 @@
 # -*- coding: utf-8 -*-
 """
 view_updates.py – alles, was nach Tippen/Scrollen/Cursorbewegung neu angezeigt
-wird: Statusleiste, Syntax-Färbung, Klammer-Markierung, aktive Zeile.
+wird: Statusleiste, Syntax-Färbung, Klammer-Markierung, aktive Zeile (3.6.0).
 
-Wichtig für die Geschwindigkeit: Nichts davon läuft bei JEDEM Tastendruck
-sofort. Jede Aktualisierung wird mit _debounce() um einige Millisekunden
-verschoben; kommt in der Zeit ein neuer Tastendruck, wird neu gewartet.
-
-Mixin-Klasse für app.FederCodeApp. Erwartet in self:
-    root, text, editor, settings, c (Farben), statusbar, highlighter,
-    path, lang (aktuelle Sprache), manual_lang, version (Änderungszähler)
+Zweck:     Hält Tippen, Scrollen und Cursorbewegung auch bei großen Dateien
+           (z. B. 156 KB HTML) flüssig durch adaptives Debouncing, Wortzahl-Cache
+           pro Dokumentversion und gezieltes Klammer-/Tag-Fenster.
 Schnittstelle (wird von anderen Modulen aufgerufen):
     schedule_all()            – nach Laden/Textänderung: alles neu
     schedule_highlight(ms)    – nur Färbung
@@ -21,8 +17,8 @@ Schnittstelle (wird von anderen Modulen aufgerufen):
 from pathlib import Path
 
 from . import brackets
-from .i18n import tr
 from .edit_tools import doc_counts, format_info
+from .i18n import tr
 from .langdetect import detect_language
 from .textindex import LineIndex, count_chars
 
@@ -30,7 +26,9 @@ DELAY_STATUS = 150
 DELAY_BRACKET = 80
 DELAY_HIGHLIGHT = 250
 DELAY_SCROLL = 60
-BRACKET_WINDOW = 150_000  # bei großen Dateien nur so viele Zeichen um den Cursor
+BRACKET_WINDOW = 25_000   # bei großen Dateien nur Ausschnitt um den Cursor prüfen
+LARGE_DOC_CHARS = 50_000
+LARGE_DOC_LINES = 500
 
 
 class ViewUpdates:
@@ -39,28 +37,38 @@ class ViewUpdates:
         jobs = self.__dict__.setdefault("_jobs", {})
         if jobs.get(name) is not None:
             self.root.after_cancel(jobs[name])
+
         def run():
             jobs[name] = None
             func()
+
         jobs[name] = self.root.after(delay, run)
 
     def _throttle(self, name: str, delay: int, func):
-        """Wie _debounce, aber ein schon geplanter Aufruf wird NICHT verschoben.
-        Wichtig beim Scrollen: Tk meldet bei Zeilenumbruch sehr viele kleine
-        Ansichtsänderungen – mit _debounce käme die Färbung sonst nie dran."""
+        """Wie _debounce, aber ein schon geplanter Aufruf wird NICHT verschoben."""
         jobs = self.__dict__.setdefault("_jobs", {})
         if jobs.get(name) is None:
             self._debounce(name, delay, func)
 
+    def _is_large_doc(self) -> bool:
+        cache = getattr(self, "_large_cache", None)
+        if cache is not None and cache[0] == self.version:
+            return cache[1]
+        lines = int(self.text.index("end-1c").split(".")[0])
+        large = lines > LARGE_DOC_LINES or count_chars(self.text, "1.0", "end-1c") > LARGE_DOC_CHARS
+        self._large_cache = (self.version, large)
+        return large
+
     def schedule_all(self):
-        self.schedule_highlight()
-        self._debounce("status", DELAY_STATUS, self.update_status)
-        self._debounce("bracket", DELAY_BRACKET, self.update_brackets)
-        self._debounce("format", 600, self.update_format_info)
+        large = self._is_large_doc()
+        self.schedule_highlight(240 if large else DELAY_HIGHLIGHT)
+        self._debounce("status", 220 if large else DELAY_STATUS, self.update_status)
+        self._debounce("bracket", 140 if large else DELAY_BRACKET, self.update_brackets)
+        self._debounce("format", 700 if large else 600, self.update_format_info)
         if hasattr(self, "bookmarks"):
-            self._debounce("bookmarks", DELAY_BRACKET, self.bookmarks.refresh_tags)
+            self._debounce("bookmarks", 140 if large else DELAY_BRACKET, self.bookmarks.refresh_tags)
         if hasattr(self, "refresh_links"):
-            self._debounce("links", 300, self.refresh_links)
+            self._debounce("links", 450 if large else 300, self.refresh_links)
 
     def schedule_highlight(self, delay: int = DELAY_HIGHLIGHT):
         self._debounce("highlight", delay, self.run_highlight)
@@ -87,8 +95,9 @@ class ViewUpdates:
     def on_cursor_moved(self, event=None):
         self.update_active_line()
         self.editor.schedule_gutter()
-        self._debounce("status", 60, self.update_status)
-        self._debounce("bracket", DELAY_BRACKET, self.update_brackets)
+        large = self._is_large_doc()
+        self._debounce("status", 120 if large else 60, self.update_status)
+        self._debounce("bracket", 130 if large else DELAY_BRACKET, self.update_brackets)
         self.comp_cursor_check()      # Vorschlags-Fenster bei Cursorwechsel schließen
 
     # ------------------------------------------------------------- Sprache
@@ -96,7 +105,6 @@ class ViewUpdates:
         if self.manual_lang:
             self.lang = self.manual_lang
         else:
-            # bis 2 MB den ganzen Text prüfen (z. B. JSON muss komplett lesbar sein)
             end = "end-1c" if count_chars(self.text) <= 2_000_000 else "500.0"
             self.lang = detect_language(self.path, self.text.get("1.0", end))
         self.statusbar.set_language(self.lang, auto=self.manual_lang is None)
@@ -112,14 +120,13 @@ class ViewUpdates:
 
     # ---------------------------------------------------- Klammern & Tags
     def _text_window(self):
-        """Ganzer Text (klein) oder Ausschnitt um den Cursor (groß).
-        Gibt (text, startzeile, cursor_pos_im_text) zurück."""
+        """Ganzer Text (klein) oder Ausschnitt um den Cursor (groß)."""
         last = int(self.text.index("end-1c").split(".")[0])
         line, col = (int(x) for x in self.text.index("insert").split("."))
-        if count_chars(self.text, "1.0", "end-1c") <= BRACKET_WINDOW * 2:
+        if last <= 600 and count_chars(self.text, "1.0", "end-1c") <= BRACKET_WINDOW * 2:
             first, end = 1, last
         else:
-            first, end = max(1, line - 2000), min(last, line + 2000)
+            first, end = max(1, line - 250), min(last, line + 250)
         chunk = self.text.get(f"{first}.0", f"{end}.0 lineend")
         idx = LineIndex(chunk, first, self.editor.astral_units)
         return chunk, idx, idx.to_pos(line, col)
@@ -128,12 +135,17 @@ class ViewUpdates:
         for tag in ("match", "bad_bracket"):
             self.text.tag_remove(tag, "1.0", "end")
         chunk, idx, cur = self._text_window()
+        if len(chunk) > 200_000:
+            return
+        pos = brackets.bracket_near(chunk, cur)
+        is_tag_lang = self.lang in ("html", "xml", "php", "markdown")
+        if pos is None and (not is_tag_lang or brackets.tag_at(chunk, cur) is None):
+            return
         key = (self.version, self.lang, idx.base_line)
         if getattr(self, "_span_key", None) != key:
             self._span_key = key
             self._spans = brackets.ignored_spans(chunk, self.lang)
         spans = self._spans
-        pos = brackets.bracket_near(chunk, cur)
         if pos is not None:
             partner = brackets.find_partner(chunk, pos, spans)
             if partner is None:
@@ -141,7 +153,7 @@ class ViewUpdates:
             else:
                 self._tag_pos(idx, "match", pos, pos + 1)
                 self._tag_pos(idx, "match", partner, partner + 1)
-        elif self.lang in ("html", "xml", "php", "markdown"):
+        elif is_tag_lang:
             pair = brackets.find_tag_partner(chunk, cur, spans)
             if pair:
                 for s, e in pair:
@@ -161,8 +173,7 @@ class ViewUpdates:
         self.line_frame.update()
 
     def apply_active_line_style(self):
-        """Hintergrund per Tag; der Rahmen wird von line_frame.py selbst gezeichnet
-        (ein Tag-Rahmen hat keine einstellbare Farbe und war im Dark Mode unsichtbar)."""
+        """Hintergrund per Tag; der Rahmen wird von line_frame.py selbst gezeichnet."""
         self.text.tag_configure("active_line", background=self.c["active_bg"])
         self.text.tag_lower("active_line")
         self.line_frame.configure(self.c["active_border"], self.settings["active_line_border"])
@@ -174,10 +185,15 @@ class ViewUpdates:
         if self.text.tag_ranges("sel"):
             n = count_chars(self.text, "sel.first", "sel.last")
             sel = tr("  |  Auswahl: {n}", n=n)
-        chars = count_chars(self.text, "1.0", "end-1c")
-        lines = int(self.text.index("end-1c").split(".")[0])
-        if chars <= 1_000_000:
-            words = doc_counts(self.text.get("1.0", "end-1c"))[1]
+        cache = getattr(self, "_counts_cache", None)
+        if cache is not None and cache[0] == self.version:
+            lines, words, chars = cache[1], cache[2], cache[3]
+        else:
+            chars = count_chars(self.text, "1.0", "end-1c")
+            lines = int(self.text.index("end-1c").split(".")[0])
+            words = doc_counts(self.text.get("1.0", "end-1c"))[1] if chars <= 1_000_000 else None
+            self._counts_cache = (self.version, lines, words, chars)
+        if words is not None:
             counts = tr("Zeilen: {lines}  |  Wörter: {words}  |  Zeichen: {chars}",
                         lines=lines, words=words, chars=chars)
         else:
@@ -190,7 +206,14 @@ class ViewUpdates:
 
     def update_format_info(self):
         ext = Path(self.path).suffix.lower() if self.path else ""
-        if count_chars(self.text, "1.0", "end-1c") > 2_000_000:
+        fkey = (self.version, self.lang, ext)
+        fcache = getattr(self, "_format_cache", None)
+        if fcache is not None and fcache[0] == fkey:
+            return
+        if count_chars(self.text, "1.0", "end-1c") > 500_000:
+            self._format_cache = (fkey, "")
             self.statusbar.set_format("")
             return
-        self.statusbar.set_format(format_info(self.text.get("1.0", "end-1c"), self.lang, ext))
+        info = format_info(self.text.get("1.0", "end-1c"), self.lang, ext)
+        self._format_cache = (fkey, info)
+        self.statusbar.set_format(info)

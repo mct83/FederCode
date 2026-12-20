@@ -1,14 +1,23 @@
 <p align="center">
-  <img src="docs/images/federcode-banner.svg" alt="FederCode 3.5.0 – Leichtgewichtiger Text-, Code- &amp; KI-Editor für Windows" width="100%">
+  <img src="docs/images/federcode-banner.svg" alt="FederCode 3.6.0 – Leichtgewichtiger Text-, Code- &amp; KI-Editor für Windows" width="100%">
 </p>
 
-# FederCode 3.5.0
+# FederCode 3.6.0
+
+Version **3.6.0**
 
 Ein leichtgewichtiger, modularer **Text- und Code-Editor** für Windows (und lauffähig unter macOS & Linux), entwickelt mit **Python 3 + tkinter** – **100 % Python-Standardbibliothek**, ohne externe Laufzeit-Pakete.
 
 Entwickelt von **Sebastian Teschner**.
 
 ---
+
+## ✨ Neu in FederCode 3.6.0 (Windows-only, inkl. 3.5.1-Fixes)
+
+- **Sitzungs-Wiederherstellung standardmäßig AUS:** FederCode startet jetzt mit einem frischen, leeren Tab (`restore_session = False`). Unter *Einstellungen → Allgemein* (*Letzte Sitzung beim Start wiederherstellen*) jederzeit umschaltbar; im Aus-Zustand werden beim Beenden keine alten Dateipfade mehr gespeichert.
+- **Neuer Reiter „Fenstergrößen“ in den Einstellungen:** Breite × Höhe (px) für **Einstellungen** (`1100×760`), **Hilfe & Änderungsprotokoll** (`1440×960`), **Befehlspalette** (`960×680`), **KI-Chat** (`1000×740`) und **KI-Ergebnis** (`920×680`) frei konfigurierbar – inkl. *Geänderte Dialoggrößen beim Schließen automatisch merken*, 90 %-Bildschirm-Cap, Zentrierung und *Standardgrößen wiederherstellen*.
+- **Performance-Optimierung für große HTML- & Code-Dateien (156 KB+):** Viewport-Highlighting schon ab 35 KB (± 120 Zeilen), Langzeilen-Schutz (> 4.000 Zeichen für minifiziertes HTML/CSS/JS), adaptives Debouncing, Wortzahl-Cache pro Dokumentversion, gezielte Klammer-/Tag-Prüfung und Viewport-Link-Scan.
+- **3.5.1-Fixes enthalten:** API-Key-Export/Import-Passwortdialog ohne `TclError`, dynamische `User-Agent`-Header mit `VERSION`.
 
 ## ✨ Neu in FederCode 3.5.0 (Windows-only)
 
@@ -25,7 +34,7 @@ Entwickelt von **Sebastian Teschner**.
 ### Hauptfenster im Dark Mode (Tabs, Syntax-Highlighting & Code-Folding)
 
 <p align="center">
-  <img src="docs/images/screenshot-dark-editor.svg" alt="FederCode 3.5.0 im Dark Mode mit mehreren Tabs, Python-Syntax-Highlighting und klickbaren Code-Folding-Pfeilen" width="100%">
+  <img src="docs/images/screenshot-dark-editor.svg" alt="FederCode 3.6.0 im Dark Mode mit mehreren Tabs, Python-Syntax-Highlighting und klickbaren Code-Folding-Pfeilen" width="100%">
 </p>
 
 *Mehrere offene Tabs, Zeilennummern mit klickbaren Code-Folding-Pfeilen (`▾` / `▸`, eingeklappter Block inkl. Zeilenhinweis), hervorgehobene aktive Zeile und informative Statusleiste.*
@@ -37,12 +46,12 @@ Entwickelt von **Sebastian Teschner**.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/screenshot-ai-chat.svg" alt="FederCode 3.5.0 KI-Chat mit Kontextübergabe und direkter Editor-Übernahme" width="100%">
+      <img src="docs/images/screenshot-ai-chat.svg" alt="FederCode 3.6.0 KI-Chat mit Kontextübergabe und direkter Editor-Übernahme" width="100%">
       <br>
       <sub><b>KI-Chat (<code>Strg+Alt+C</code>):</b> Multi-Turn-Dialog mit lokalen &amp; Cloud-Providern, optionalem Editor-Kontext, <i>Immer im Vordergrund</i> und direkter Übernahme (<i>Markierung ersetzen</i>, <i>Am Cursor einfügen</i>, <i>Als Diff vergleichen</i>).</sub>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/screenshot-settings.svg" alt="FederCode 3.5.0 Einstellungen-Dialog mit 7 Reitern und Windows-System-Theme" width="100%">
+      <img src="docs/images/screenshot-settings.svg" alt="FederCode 3.6.0 Einstellungen-Dialog mit 7 Reitern und Windows-System-Theme" width="100%">
       <br>
       <sub><b>Einstellungen-Dialog:</b> 7 übersichtliche Reiter für Design (inkl. <i>Windows-System-Theme</i> &amp; Titelleisten-Sync), Sprache (DE/EN), Schriftvorschau, Tab-Modus, KI &amp; MCP sowie Web &amp; Plug-ins.</sub>
     </td>
@@ -52,7 +61,7 @@ Entwickelt von **Sebastian Teschner**.
 ### Light Mode & JSON-Folding
 
 <p align="center">
-  <img src="docs/images/screenshot-light-mode.svg" alt="FederCode 3.5.0 im Light Mode mit JSON-Syntax-Highlighting und Code-Folding" width="100%">
+  <img src="docs/images/screenshot-light-mode.svg" alt="FederCode 3.6.0 im Light Mode mit JSON-Syntax-Highlighting und Code-Folding" width="100%">
 </p>
 
 *Helles Design (oder automatisches Windows-System-Theme) mit JSON-Syntax-Highlighting, einklappbaren JSON-Blöcken (`▾` / `▸`) und Statusleiste.*
@@ -250,7 +259,7 @@ FederCode/
 ├── run_tests.bat                   # Windows-Teststarter
 ├── make_icon.py                    # Erzeugt icon.ico & icon.png (mit Pillow)
 ├── REGELN_LOKALE_KI.md             # Verbindliche Entwicklungs- & Architekturregeln (≤ 300 Zeilen/Datei)
-├── PROMPT_kurz_Update_3.5.0.md     # Fertiger Kurz-Prompt für lokale KI (Test, Build & Abnahme)
+├── PROMPT_kurz_Update_3.6.0.md     # Fertiger Kurz-Prompt für lokale KI (Test, Build & Abnahme)
 ├── CHANGELOG.md                    # Vollständiges Änderungsprotokoll
 ├── federcode_app/                  # Alle Editor-, UI-, KI-, Tool- & Plugin-Module (118 Dateien)
 ├── packaging/                      # PyInstaller (.spec), WiX (.wxs) & Windows/macOS Build-Skripte
@@ -259,4 +268,4 @@ FederCode/
 └── plugins_example/                # Beispiel-Plug-in als Vorlage
 ```
 
-Wer mit einer lokalen KI (z. B. LM Studio / Strata / Ollama) weiterentwickelt oder baut, findet in `REGELN_LOKALE_KI.md` die verbindlichen Leitplanken und in `PROMPT_kurz_Update_3.5.0.md` den direkt kopierbaren Arbeits-Prompt für Version 3.4.0.
+Wer mit einer lokalen KI (z. B. LM Studio / Strata / Ollama) weiterentwickelt oder baut, findet in `REGELN_LOKALE_KI.md` die verbindlichen Leitplanken und in `PROMPT_kurz_Update_3.6.0.md` den direkt kopierbaren Arbeits-Prompt für Version 3.4.0.

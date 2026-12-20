@@ -133,16 +133,26 @@ def open_url_in_browser(url: str, preferred: str = "system", custom_path: str = 
 
 
 def highlight_links(text_widget: tk.Text, enabled: bool = True) -> int:
-    """Markiert alle Web-Links im Text-Widget mit LINK_TAG (oder entfernt sie)."""
+    """Markiert Web-Links im Text-Widget (bei großen Dateien nur im sichtbaren Bereich)."""
     text_widget.tag_remove(LINK_TAG, "1.0", "end")
     if not enabled:
         return 0
-    content = text_widget.get("1.0", "end-1c")
+    total_lines = int(text_widget.index("end-1c").split(".")[0])
+    if total_lines > 400:
+        vis_first = int(text_widget.index("@0,0").split(".")[0])
+        h = max(1, int(text_widget.winfo_height()))
+        vis_last = int(text_widget.index(f"@0,{h}").split(".")[0])
+        first_ln = max(1, vis_first - 120)
+        last_ln = min(total_lines, vis_last + 120)
+        content = text_widget.get(f"{first_ln}.0", f"{last_ln}.0 lineend")
+    else:
+        first_ln = 1
+        content = text_widget.get("1.0", "end-1c")
     if "http" not in content and "www." not in content:
         return 0
     count = 0
-    for lineno, line in enumerate(content.splitlines(), 1):
-        if "http" not in line and "www." not in line:
+    for lineno, line in enumerate(content.splitlines(), first_ln):
+        if len(line) > 4000 or ("http" not in line and "www." not in line):
             continue
         for start, end, _url in find_urls(line):
             text_widget.tag_add(LINK_TAG, f"{lineno}.{start}", f"{lineno}.{end}")

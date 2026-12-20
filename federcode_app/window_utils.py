@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-window_utils.py – Fenster garantiert mittig zentrieren, fokussieren & Titelleiste stylen (3.5.0).
+window_utils.py – Fenster garantiert mittig zentrieren, fokussieren & Größen merken (3.6.0).
 
 Zweck:     Verhindert, dass Dialoge unter Windows oben links bei (0, 0) erscheinen oder
            vor dem Mapping ihren Tastaturfokus (<Escape>) verlieren. Zentriert relativ
-           zum Elternfenster (mit Bildschirm-Clamping, nie negativ, nie außerhalb) und
-           sichert die Position per einmaligem <Map>/after_idle-Guard ab.
+           zum Elternfenster (mit Bildschirm-Clamping, nie negativ, nie außerhalb),
+           begrenzt Dialoggrößen auf max. 90 % Bildschirmgröße und merkt geänderte
+           Dialoggrößen optional beim Schließen in den Einstellungen.
 Schnittstelle:
     compute_centered_geometry(sw, sh, w, h, parent_rect=None) -> tuple[int, int, int, int]
-    center_window(win, width=None, height=None, app=None, relative_to=None) -> tuple[int, int, int, int]
+    resolve_dialog_size(win, app, dialog_key, fallback_w=None, fallback_h=None) -> (w, h)
+    attach_dialog_size_memory(win, app, dialog_key)
+    center_window(win, width=None, height=None, app=None, relative_to=None) -> (w, h, x, y)
     focus_after_map(win, widget=None)
-    style_toplevel(win, app=None, width=None, height=None, focus_widget=None) -> tuple[int, int, int, int]
+    style_toplevel(win, app=None, width=None, height=None, focus_widget=None, dialog_key=None)
 Benutzt von: settings_dialog.py, help_window.py, settings_tab_ai.py, ai_actions.py,
              ai_chat.py, regex_tester.py, command_palette.py, emoji_picker.py,
              templates.py, text_stats.py, lexicon.py, dictation_polish.py,
@@ -19,6 +22,8 @@ Benutzt von: settings_dialog.py, help_window.py, settings_tab_ai.py, ai_actions.
 
 import tkinter as tk
 
+from .settings import save_settings
+from .settings_v36 import DIALOG_SIZE_SPECS, MAX_DLG_H, MAX_DLG_W, get_dialog_size
 from .themes import is_dark_theme
 from .windows_theme import apply_windows_titlebar
 
@@ -38,8 +43,8 @@ def compute_centered_geometry(
     if parent_rect is not None:
         px, py, pw, ph = parent_rect
         if pw >= 120 and ph >= 80:
-            x = px + (pw - w) // 2
-            y = py + (ph - h) // 2
+            x = px + (pw - w) // 2 if w <= pw else (sw - w) // 2
+            y = py + (ph - h) // 2 if h <= ph else (sh - h) // 2
         else:
             x = (sw - w) // 2
             y = (sh - h) // 2
@@ -49,6 +54,74 @@ def compute_centered_geometry(
     x = max(0, min(x, max(0, sw - w)))
     y = max(0, min(y, max(0, sh - h)))
     return w, h, x, y
+
+
+def resolve_dialog_size(
+    win: tk.Misc,
+    app,
+    dialog_key: str,
+    fallback_w: int | None = None,
+    fallback_h: int | None = None,
+) -> tuple[int, int]:
+    """Liefert (w, h) aus app.settings für dialog_key, begrenzt auf max. 90 % Bildschirm."""
+    settings = getattr(app, "settings", {}) if app is not None else {}
+    if dialog_key in DIALOG_SIZE_SPECS:
+        w, h = get_dialog_size(settings, dialog_key)
+    else:
+        w = int(fallback_w or 900)
+        h = int(fallback_h or 640)
+    try:
+        sw = max(640, int(win.winfo_screenwidth()))
+        sh = max(480, int(win.winfo_screenheight()))
+        w = min(w, int(sw * 0.90))
+        h = min(h, int(sh * 0.90))
+    except tk.TclError:
+        pass
+    return w, h
+
+
+def attach_dialog_size_memory(win: tk.Misc, app, dialog_key: str):
+    """Merkt sich geänderte Dialoggrößen beim Schließen, falls remember_dialog_sizes aktiv ist."""
+    spec = DIALOG_SIZE_SPECS.get(dialog_key)
+    if spec is None or app is None or not hasattr(app, "settings"):
+        return
+    w_key, h_key, _dw, _dh, min_w, min_h = spec
+    last_size: list[tuple[int, int] | None] = [None]
+    saved = [False]
+
+    def _on_configure(event):
+        if event.widget is not win:
+            return
+        try:
+            if not win.winfo_ismapped():
+                return
+            w, h = int(event.width), int(event.height)
+            if w >= min_w and h >= min_h:
+                last_size[0] = (min(MAX_DLG_W, w), min(MAX_DLG_H, h))
+        except (tk.TclError, ValueError):
+            pass
+
+    def _on_destroy(event):
+        if event.widget is not win or saved[0]:
+            return
+        saved[0] = True
+        if getattr(win, "_skip_size_save", False):
+            return
+        if not app.settings.get("remember_dialog_sizes", True):
+            return
+        if last_size[0] is None:
+            return
+        nw, nh = last_size[0]
+        if app.settings.get(w_key) != nw or app.settings.get(h_key) != nh:
+            app.settings[w_key] = nw
+            app.settings[h_key] = nh
+            save_settings(app.settings)
+
+    try:
+        win.bind("<Configure>", _on_configure, add="+")
+        win.bind("<Destroy>", _on_destroy, add="+")
+    except tk.TclError:
+        pass
 
 
 def _parent_rect(parent: tk.Misc | None) -> tuple[int, int, int, int] | None:
@@ -130,8 +203,15 @@ def style_toplevel(
     width: int | None = None,
     height: int | None = None,
     focus_widget: tk.Misc | None = None,
+    dialog_key: str | None = None,
 ) -> tuple[int, int, int, int]:
     """Zentriert ein Toplevel sicher (inkl. deiconify + <Map>-Guard) und fokussiert es."""
+    if dialog_key and app is not None:
+        rw, rh = resolve_dialog_size(win, app, dialog_key, width, height)
+        if width is None:
+            width = rw
+        if height is None:
+            height = rh
     geom = center_window(win, width=width, height=height, app=app)
     w, h, x, y = geom
     try:
@@ -170,6 +250,9 @@ def style_toplevel(
         win.after_idle(_recheck_pos)
     except tk.TclError:
         pass
+
+    if dialog_key and app is not None:
+        attach_dialog_size_memory(win, app, dialog_key)
 
     focus_after_map(win, focus_widget or win)
     return geom

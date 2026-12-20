@@ -16,5 +16,6 @@ from .i18n_en_v3 import EN_V3
 from .i18n_en_v33 import EN_V33
 from .i18n_en_v34 import EN_V34
 from .i18n_en_v35 import EN_V35
+from .i18n_en_v36 import EN_V36
 
-EN = {**EN_UI, **EN_MSGS, **EN_SPEECH, **EN_V3, **EN_V33, **EN_V34, **EN_V35}
+EN = {**EN_UI, **EN_MSGS, **EN_SPEECH, **EN_V3, **EN_V33, **EN_V34, **EN_V35, **EN_V36}

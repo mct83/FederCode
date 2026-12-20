@@ -15,7 +15,7 @@ Empfehlung in Kurzform:
 
 === PROMPT ANFANG ===
 
-Du hilfst mir (Basti) bei meinem Python-Editor **FederCode 3.2.0** (Windows, läuft auch auf dem Mac;
+Du hilfst mir (Basti) bei meinem Python-Editor **FederCode 3.6.0** (Windows, läuft auch auf dem Mac;
 Python 3 + tkinter, nur Standardbibliothek). Antworte auf Deutsch, kurz und Schritt für Schritt.
 Wenn dir eine Datei fehlt, frag danach, statt zu raten.
 
@@ -51,8 +51,8 @@ icon.ico                Programmsymbol
    preview_server.py, platform_keys.py). Dazu einen Test in
    tests/ ergänzen. Nach jeder Änderung: `py smoke_test.py` muss „SMOKE-TEST OK“ zeigen.
 8. **Checkliste `REGELN_LOKALE_KI.md` beachten** (QWERTZ/AltGr, Popups, macOS-Shortcuts, Snippets, Tests).
-9. **Jede Änderung zählt die Version hoch** (Fehlerkorrektur: 3.2.0 → 2.5.1, neue
-   Funktion: 2.3.x → 2.4.0). Die Nummer an diesen Stellen gleich ändern:
+9. **Jede Änderung zählt die Version hoch** (Fehlerkorrektur: 3.6.0 → 3.5.2, neue
+   Funktion: 3.6.0 → 3.6.0). Die Nummer an diesen Stellen gleich ändern:
    federcode_app/__init__.py (VERSION), packaging/FederCode.spec und
    packaging/FederCode_mac.spec (VERSION), packaging/version_info.txt (5 Stellen),
    packaging/FederCode.wxs (Version + EXE-Name, UpgradeCode NIE ändern),
@@ -99,7 +99,7 @@ py -3 -m pip install --upgrade pyinstaller
 py -3 -m unittest discover -s tests -t .
 py -3 -m PyInstaller --noconfirm --clean packaging\FederCode.spec
 ```
-Ergebnis: `dist\FederCode-3.2.0.exe`.
+Ergebnis: `dist\FederCode-3.6.0.exe`.
 
 Schlagen Tests fehl, baut das Skript keine EXE, listet die fehlgeschlagenen Tests namentlich
 auf und schreibt das Protokoll nach `build\test_protokoll.txt`. Nur die Tests (ohne Bauen):
@@ -129,7 +129,7 @@ Was in der .spec eingestellt ist (erkläre es mir, wenn ich frage):
 
 Alternativ ohne .spec (nur zum Ausprobieren, aus dem Projektordner):
 ```
-py -3 -m PyInstaller --onefile --windowed --name FederCode-3.2.0 --icon icon.ico ^
+py -3 -m PyInstaller --onefile --windowed --name FederCode-3.6.0 --icon icon.ico ^
    --add-data "icon.ico;." --version-file packaging\version_info.txt federcode.py
 ```
 (`--onedir` statt `--onefile` für die Ordner-Variante.)
@@ -160,12 +160,12 @@ wix --version
 Bauen: erst Aufgabe A (die EXE muss in `dist\` liegen), dann `packaging\build_msi.bat`
 doppelklicken. Das Skript macht im Ordner packaging\:
 ```
-wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.2.0.msi
+wix build FederCode.wxs -arch x64 -ext WixToolset.UI.wixext -o ..\dist\FederCode-3.6.0.msi
 ```
-Ergebnis: `dist\FederCode-3.2.0.msi`.
+Ergebnis: `dist\FederCode-3.6.0.msi`.
 
 Was die FederCode.wxs macht (erkläre es mir, wenn ich frage):
-- `<Package … Version="3.2.0" UpgradeCode="13cd64ab-…" Scope="perMachine">`:
+- `<Package … Version="3.6.0" UpgradeCode="13cd64ab-…" Scope="perMachine">`:
   Installation für alle Benutzer nach `C:\Program Files\FederCode\FederCode.exe`
   (Windows fragt nach Administrator-Rechten).
 - **UpgradeCode NIE ändern.** Daran erkennt Windows „das ist FederCode“.
@@ -202,7 +202,7 @@ und beim Bauen `-ext WixToolset.UI.wixext` anhängen.
 Typische Probleme:
 - „wix wird nicht erkannt“ → neues Fenster öffnen; sonst `%USERPROFILE%\.dotnet\tools`
   zum PATH hinzufügen.
-- „The system cannot find the file ..\dist\FederCode-3.2.0.exe“ → erst build_exe.bat
+- „The system cannot find the file ..\dist\FederCode-3.6.0.exe“ → erst build_exe.bat
   ausführen bzw. Versionsnummer in .wxs und .spec angleichen.
 - Warnungen ICE… beim Bauen sind bei diesem kleinen Paket normal, solange am Ende
   eine .msi entsteht.
